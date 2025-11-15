@@ -1,0 +1,69 @@
+# Core Dependencies
+# Note: Python 3.10+ is required (already installed)
+
+# Machine Learning
+torch>=2.0.0
+torchvision>=0.15.0
+tensorflow>=2.13.0
+keras>=2.13.0
+opencv-python>=4.8.0
+numpy>=1.24.0
+scipy>=1.11.0
+scikit-learn>=1.3.0
+scikit-image>=0.21.0
+
+# Object Detection (YOLO)
+ultralytics>=8.0.0
+
+# NLP and Text Processing
+nltk>=3.8.0
+textblob>=0.17.0
+
+# Data Processing
+pandas>=2.0.0
+pillow>=10.0.0
+matplotlib>=3.8.0
+seaborn>=0.12.0
+
+# Web Framework (Streamlit)
+streamlit>=1.28.0
+streamlit-option-menu>=0.3.0
+streamlit-analytics>=0.4.0
+
+# Database
+# Note: sqlite3 is built-in to Python, no installation needed
+
+# Data Serialization
+pydantic>=2.0.0
+pyyaml>=6.0.0
+
+# Logging and Monitoring
+python-logging-loki>=0.3.0
+
+# Testing
+pytest>=7.4.0
+pytest-cov>=4.1.0
+unittest-mock>=1.5.0
+
+# Code Quality
+flake8>=6.1.0
+black>=23.9.0
+isort>=5.12.0
+mypy>=1.5.0
+
+# Jupyter
+jupyter>=1.0.0
+jupyterlab>=4.0.0
+ipython>=8.15.0
+ipywidgets>=8.1.0
+
+# Utilities
+python-dotenv>=1.0.0
+requests>=2.31.0
+tqdm>=4.66.0
+psutil>=5.9.0
+colorama>=0.4.0
+
+# API and Web
+fastapi>=0.103.0  # Optional: for API deployment
+uvicorn>=0.23.0   # Optional: for API deployment

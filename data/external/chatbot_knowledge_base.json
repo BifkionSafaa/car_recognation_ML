@@ -1,0 +1,16 @@
+{
+  "intents": {
+    "greet": {
+      "patterns": ["hello", "hi", "hey", "greetings", "welcome"],
+      "responses": ["Hello! Welcome to Car Recognition System.", "Hi there! How can I help you today?"]
+    },
+    "help": {
+      "patterns": ["help", "assist", "support", "can you help", "what can you do"],
+      "responses": ["I can help you identify cars, provide specs, suggest repairs, and answer car-related questions."]
+    },
+    "about": {
+      "patterns": ["about", "what is this", "explain", "tell me more"],
+      "responses": ["I'm an AI chatbot for car recognition and analysis. Upload an image to identify cars!"]
+    }
+  }
+}

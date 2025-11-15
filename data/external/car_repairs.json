@@ -1,0 +1,28 @@
+{
+  "common_issues": {
+    "battery": {
+      "description": "Battery replacement needed",
+      "symptoms": ["Car won't start", "Dim lights", "Clicking sound"],
+      "estimated_cost": 150,
+      "diy_possible": true
+    },
+    "oil_change": {
+      "description": "Regular oil change service",
+      "symptoms": ["Check engine light", "Dark oil", "Engine knocking"],
+      "estimated_cost": 75,
+      "diy_possible": true
+    },
+    "brake_pads": {
+      "description": "Brake pad replacement",
+      "symptoms": ["Squeaking brakes", "Reduced stopping power", "Warning light"],
+      "estimated_cost": 300,
+      "diy_possible": false
+    },
+    "transmission": {
+      "description": "Transmission service",
+      "symptoms": ["Grinding gears", "Slipping transmission", "Fluid leaks"],
+      "estimated_cost": 1500,
+      "diy_possible": false
+    }
+  }
+}

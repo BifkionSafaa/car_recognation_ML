@@ -1,0 +1,17 @@
+{
+  "fuel_efficiency": {
+    "title": "Fuel-Efficient Vehicles",
+    "vehicles": ["Toyota Prius", "Honda Insight", "Hyundai Ioniq"],
+    "average_mpg": 50
+  },
+  "performance": {
+    "title": "High-Performance Vehicles",
+    "vehicles": ["BMW M440i", "Porsche 911", "Mercedes-AMG C63"],
+    "average_hp": 450
+  },
+  "family": {
+    "title": "Family SUVs",
+    "vehicles": ["Honda Odyssey", "Toyota Sienna", "Kia Carnival"],
+    "cargo_space": "150+ cu ft"
+  }
+}

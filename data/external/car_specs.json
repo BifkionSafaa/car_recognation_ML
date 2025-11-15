@@ -1,0 +1,40 @@
+{
+  "Toyota": {
+    "Corolla": {
+      "year": 2023,
+      "engine": "1.8L 4-cylinder",
+      "horsepower": 139,
+      "torque": 126,
+      "mpg": 38,
+      "acceleration": 9.0
+    },
+    "Camry": {
+      "year": 2023,
+      "engine": "3.5L V6",
+      "horsepower": 301,
+      "torque": 267,
+      "mpg": 32,
+      "acceleration": 7.0
+    }
+  },
+  "Honda": {
+    "Civic": {
+      "year": 2023,
+      "engine": "2.0L 4-cylinder",
+      "horsepower": 158,
+      "torque": 138,
+      "mpg": 36,
+      "acceleration": 8.5
+    }
+  },
+  "BMW": {
+    "3 Series": {
+      "year": 2023,
+      "engine": "2.0L 4-cylinder Turbo",
+      "horsepower": 255,
+      "torque": 295,
+      "mpg": 30,
+      "acceleration": 6.0
+    }
+  }
+}
