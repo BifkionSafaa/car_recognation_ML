@@ -38,9 +38,11 @@ env/
 .ipynb_checkpoints/
 
 
+
 # Data and Models
 data/raw/
 data/processed/
+data/dataset_cars/  # Dataset images (too large for Git - ~16,000 images)
 models/*.pt
 models/*.h5
 models/*.keras

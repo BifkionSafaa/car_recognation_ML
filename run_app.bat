@@ -1,5 +1,6 @@
 @echo off
 REM Script de démarrage rapide pour Windows
+
 echo ========================================
 echo Car Recognition System - Démarrage
 echo ========================================

@@ -41,3 +41,5 @@ echo "L'application s'ouvrira dans votre navigateur à http://localhost:8501"
 echo ""
 streamlit run app/app.py
 
+
+

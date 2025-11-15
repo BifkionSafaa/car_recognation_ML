@@ -8,6 +8,7 @@ import numpy as np
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from src.logger import setup_logger
+from src.config import DATASET_CARS_DIR, TRAIN_DIR, TEST_DIR, DEVKIT_DIR, VAL_DIR
 
 logger = setup_logger(__name__)
 
@@ -88,3 +89,83 @@ class PerformanceMetrics:
         """Reset metrics"""
         self.predictions = []
         self.ground_truths = []
+
+def validate_dataset_structure() -> Dict[str, Any]:
+    """
+    Validate that the dataset structure is correct
+    
+    Returns:
+        Dictionary with validation results including:
+        - valid: bool - Whether the structure is valid
+        - train_exists: bool - Whether train directory exists
+        - test_exists: bool - Whether test directory exists
+        - val_exists: bool - Whether val directory exists
+        - train_count: int - Number of files in train directory
+        - test_count: int - Number of files in test directory
+        - val_count: int - Number of files in val directory
+        - message: str - Status message
+    """
+    result = {
+        "valid": False,
+        "train_exists": False,
+        "test_exists": False,
+        "val_exists": False,
+        "train_count": 0,
+        "test_count": 0,
+        "val_count": 0,
+        "message": ""
+    }
+    
+    # Check if dataset directory exists
+    if not DATASET_CARS_DIR.exists():
+        result["message"] = f"Dataset directory not found: {DATASET_CARS_DIR}"
+        return result
+    
+    # Check train directory
+    if TRAIN_DIR.exists():
+        result["train_exists"] = True
+        # Count files (images) in train directory
+        image_extensions = {'.jpg', '.jpeg', '.png', '.bmp', '.webp'}
+        result["train_count"] = sum(
+            1 for f in TRAIN_DIR.rglob('*') 
+            if f.is_file() and f.suffix.lower() in image_extensions
+        )
+    else:
+        result["message"] = f"Train directory not found: {TRAIN_DIR}"
+        return result
+    
+    # Check test directory
+    if TEST_DIR.exists():
+        result["test_exists"] = True
+        image_extensions = {'.jpg', '.jpeg', '.png', '.bmp', '.webp'}
+        result["test_count"] = sum(
+            1 for f in TEST_DIR.rglob('*') 
+            if f.is_file() and f.suffix.lower() in image_extensions
+        )
+    else:
+        result["message"] = f"Test directory not found: {TEST_DIR}"
+        return result
+    
+    # Check val directory (optional)
+    if VAL_DIR is not None and VAL_DIR.exists():
+        result["val_exists"] = True
+        image_extensions = {'.jpg', '.jpeg', '.png', '.bmp', '.webp'}
+        result["val_count"] = sum(
+            1 for f in VAL_DIR.rglob('*') 
+            if f.is_file() and f.suffix.lower() in image_extensions
+        )
+    
+    # Validate structure
+    if result["train_exists"] and result["test_exists"]:
+        result["valid"] = True
+        result["message"] = (
+            f"Dataset structure is valid. "
+            f"Train: {result['train_count']} images, "
+            f"Test: {result['test_count']} images"
+        )
+        if result["val_exists"]:
+            result["message"] += f", Val: {result['val_count']} images"
+    else:
+        result["message"] = "Dataset structure is incomplete. Missing required directories."
+    
+    return result

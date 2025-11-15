@@ -20,6 +20,28 @@ YOLO_MODEL_PATH = MODELS_DIR / "yolo_model.pt"
 CNN_MODEL_PATH = MODELS_DIR / "car_cnn.h5"
 LABEL_ENCODER_PATH = MODELS_DIR / "label_encoder.pkl"
 
+# Dataset Configuration
+# Structure réelle du dataset Stanford Cars:
+#   data/dataset_cars/
+#     - cars_train/cars_train/  (8144 images d'entraînement)
+#     - cars_test/cars_test/    (8041 images de test)
+#     - car_devkit/devkit/      (annotations et métadonnées)
+DATASET_CARS_DIR = DATA_DIR / "dataset_cars"  # Main Stanford Cars dataset directory
+TRAIN_DIR = DATASET_CARS_DIR / "cars_train" / "cars_train"  # Training images directory
+TEST_DIR = DATASET_CARS_DIR / "cars_test" / "cars_test"      # Test images directory
+DEVKIT_DIR = DATASET_CARS_DIR / "car_devkit" / "devkit"     # Annotations and metadata directory
+
+# Annotation files
+CARS_META_PATH = DEVKIT_DIR / "cars_meta.mat"              # Class names metadata
+CARS_TRAIN_ANNOS_PATH = DEVKIT_DIR / "cars_train_annos.mat" # Training annotations
+CARS_TEST_ANNOS_PATH = DEVKIT_DIR / "cars_test_annos.mat"  # Test annotations
+
+# Alternative: Si vous avez un dataset avec structure train/test simple
+# DATASET_DIR = DATA_DIR / "dataset"  # Pour structure: data/dataset/train/ et data/dataset/test/
+# TRAIN_DIR = DATASET_DIR / "train"
+# TEST_DIR = DATASET_DIR / "test"
+VAL_DIR = None  # Validation split peut être créé automatiquement depuis train si nécessaire
+
 # YOLO Settings
 YOLO_CONFIDENCE_THRESHOLD = 0.5
 YOLO_INPUT_SIZE = 640
