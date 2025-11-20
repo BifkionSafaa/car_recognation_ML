@@ -9,6 +9,12 @@ from pathlib import Path
 # Add src to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+# Import StateManager for internal state management (improvement)
+from app.core.state_manager import StateManager
+
+# Initialize global state (internal improvement - doesn't change display)
+StateManager.init_defaults()
+
 # Page configuration
 st.set_page_config(
     page_title="Car Recognition System",
@@ -20,7 +26,7 @@ st.set_page_config(
 # Set theme to light for better visibility (or dark if preferred)
 # You can change this in Streamlit settings: Settings > Theme
 
-# Initialize session state
+# Initialize session state (ORIGINAL DISPLAY)
 if "page" not in st.session_state:
     st.session_state.page = "Home"
 
@@ -30,7 +36,7 @@ if css_path.exists():
     with open(css_path, "r", encoding="utf-8") as f:
         st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
 
-# Sidebar navigation with icons
+# Sidebar navigation with icons (ORIGINAL DISPLAY)
 with st.sidebar:
     st.markdown("""
     <div style='text-align: center; padding: 20px 0;'>
