@@ -4,6 +4,13 @@ Configuration settings for the Car Recognition system
 import os
 from pathlib import Path
 
+# Load environment variables from .env file
+try:
+    from dotenv import load_dotenv
+    load_dotenv()  # Load .env file if it exists
+except ImportError:
+    pass  # python-dotenv not installed, skip
+
 # Project root directory
 PROJECT_ROOT = Path(__file__).parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
@@ -53,8 +60,19 @@ CNN_NUM_CLASSES = 196  # Stanford Cars dataset has 196 classes
 CNN_BATCH_SIZE = 32
 
 # Database Configuration
-DATABASE_TYPE = "sqlite"  # Options: "sqlite", "mysql"
+DATABASE_TYPE = os.getenv("DATABASE_TYPE", "sqlite")  # Options: "sqlite", "postgresql", "mysql"
 SQLITE_DB_PATH = DATA_DIR / "car_recognition.db"
+
+# PostgreSQL Configuration
+POSTGRES_CONFIG = {
+    "host": os.getenv("POSTGRES_HOST", "localhost"),
+    "port": os.getenv("POSTGRES_PORT", "5432"),
+    "user": os.getenv("POSTGRES_USER", "postgres"),
+    "password": os.getenv("POSTGRES_PASSWORD", ""),
+    "database": os.getenv("POSTGRES_DB", "car_recognition"),
+}
+
+# MySQL Configuration (legacy)
 MYSQL_CONFIG = {
     "host": os.getenv("MYSQL_HOST", "localhost"),
     "user": os.getenv("MYSQL_USER", "root"),
@@ -85,3 +103,27 @@ ALLOWED_IMAGE_FORMATS = {"jpg", "jpeg", "png", "bmp", "webp"}
 # Processing Configuration
 CONFIDENCE_THRESHOLD = 0.7
 MAX_DETECTIONS = 10
+
+# ML Pipeline Configuration
+ML_PIPELINE_CONFIG = {
+    "cache": {
+        "enabled": True,
+        "max_size": 1000,  # Maximum number of cached images
+        "ttl": 3600,  # Time to live in seconds (1 hour)
+    },
+    "performance": {
+        "monitoring": True,
+        "log_latency": True,
+        "history_size": 100  # Number of recent measurements to keep
+    },
+    "yolo": {
+        "confidence_threshold": YOLO_CONFIDENCE_THRESHOLD,
+        "input_size": YOLO_INPUT_SIZE,
+        "device": YOLO_DEVICE,
+    },
+    "cnn": {
+        "input_size": CNN_INPUT_SIZE,
+        "num_classes": CNN_NUM_CLASSES,
+        "batch_size": CNN_BATCH_SIZE,
+    }
+}

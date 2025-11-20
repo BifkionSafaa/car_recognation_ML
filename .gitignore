@@ -46,7 +46,13 @@ data/dataset_cars/  # Dataset images (too large for Git - ~16,000 images)
 models/*.pt
 models/*.h5
 models/*.keras
+# Note: yolov8n.pt at root is tracked (needed by both team members)
 *.db
+# Test result images
+data/*test*.jpg
+data/*result*.jpg
+data/*detection*.jpg
+data/*yolo*.jpg
 
 # Logs
 logs/

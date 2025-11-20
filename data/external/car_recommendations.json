@@ -1,17 +1,882 @@
 {
   "fuel_efficiency": {
-    "title": "Fuel-Efficient Vehicles",
-    "vehicles": ["Toyota Prius", "Honda Insight", "Hyundai Ioniq"],
-    "average_mpg": 50
+    "title": "Voitures Économiques",
+    "description": "Voitures avec excellente consommation de carburant",
+    "criteria": {
+      "min_mpg": 40,
+      "use_cases": [
+        "économique",
+        "city"
+      ]
+    },
+    "recommended_specs": {
+      "min_mpg": 40,
+      "max_price": 35000
+    },
+    "vehicles": [
+      {
+        "brand": "Toyota",
+        "model": "Prius c",
+        "match_score": 0.4,
+        "key_features": [
+          "MPG: 49",
+          "Use case: économique",
+          "Use case: city"
+        ],
+        "year": 2014,
+        "mpg": 49,
+        "horsepower": 99,
+        "price_range": "20000-25000",
+        "category": "hatchback"
+      },
+      {
+        "brand": "Toyota",
+        "model": "Prius Prime",
+        "match_score": 0.4,
+        "key_features": [
+          "MPG: 54",
+          "Use case: économique",
+          "Use case: city"
+        ],
+        "year": 2017,
+        "mpg": 54,
+        "horsepower": 121,
+        "price_range": "25000-30000",
+        "category": "hatchback"
+      },
+      {
+        "brand": "Toyota",
+        "model": "Prius v",
+        "match_score": 0.4,
+        "key_features": [
+          "MPG: 42",
+          "Use case: économique",
+          "Use case: city"
+        ],
+        "year": 2015,
+        "mpg": 42,
+        "horsepower": 134,
+        "price_range": "25000-30000",
+        "category": "wagon"
+      },
+      {
+        "brand": "Toyota",
+        "model": "Prius",
+        "match_score": 0.4,
+        "key_features": [
+          "MPG: 49",
+          "Use case: économique",
+          "Use case: city"
+        ],
+        "year": 2015,
+        "mpg": 49,
+        "horsepower": 134,
+        "price_range": "25000-30000",
+        "category": "hatchback"
+      },
+      {
+        "brand": "Toyota",
+        "model": "RAV4 EV",
+        "match_score": 0.4,
+        "key_features": [
+          "MPG: 76",
+          "Use case: économique",
+          "Use case: city"
+        ],
+        "year": 2012,
+        "mpg": 76,
+        "horsepower": 154,
+        "price_range": "45000-50000",
+        "category": "suv"
+      },
+      {
+        "brand": "Honda",
+        "model": "Accord Hybrid",
+        "match_score": 0.4,
+        "key_features": [
+          "MPG: 47",
+          "Use case: économique",
+          "Use case: city"
+        ],
+        "year": 2014,
+        "mpg": 47,
+        "horsepower": 195,
+        "price_range": "30000-35000",
+        "category": "sedan"
+      },
+      {
+        "brand": "Honda",
+        "model": "Accord Plug-In Hybrid",
+        "match_score": 0.4,
+        "key_features": [
+          "MPG: 46",
+          "Use case: économique",
+          "Use case: city"
+        ],
+        "year": 2014,
+        "mpg": 46,
+        "horsepower": 196,
+        "price_range": "35000-40000",
+        "category": "sedan"
+      },
+      {
+        "brand": "Honda",
+        "model": "Civic CRX",
+        "match_score": 0.4,
+        "key_features": [
+          "MPG: 40",
+          "Use case: économique",
+          "Use case: city"
+        ],
+        "year": 1990,
+        "mpg": 40,
+        "horsepower": 62,
+        "price_range": "0-5000",
+        "category": "hatchback"
+      },
+      {
+        "brand": "Honda",
+        "model": "Fit EV",
+        "match_score": 0.4,
+        "key_features": [
+          "MPG: 118",
+          "Use case: économique",
+          "Use case: city"
+        ],
+        "year": 2013,
+        "mpg": 118,
+        "horsepower": 0,
+        "price_range": "35000-40000",
+        "category": "hatchback"
+      },
+      {
+        "brand": "Honda",
+        "model": "Insight",
+        "match_score": 0.4,
+        "key_features": [
+          "MPG: 42",
+          "Use case: économique",
+          "Use case: city"
+        ],
+        "year": 2012,
+        "mpg": 42,
+        "horsepower": 98,
+        "price_range": "20000-25000",
+        "category": "hatchback"
+      }
+    ]
   },
   "performance": {
-    "title": "High-Performance Vehicles",
-    "vehicles": ["BMW M440i", "Porsche 911", "Mercedes-AMG C63"],
-    "average_hp": 450
+    "title": "Voitures Performantes",
+    "description": "Voitures sportives avec haute puissance",
+    "criteria": {
+      "min_horsepower": 300,
+      "use_cases": [
+        "sport",
+        "performance"
+      ]
+    },
+    "recommended_specs": {
+      "min_horsepower": 300,
+      "category": "sport"
+    },
+    "vehicles": [
+      {
+        "brand": "Toyota",
+        "model": "Land Cruiser",
+        "match_score": 0.4,
+        "key_features": [
+          "HP: 381",
+          "Use case: sport",
+          "Use case: performance"
+        ],
+        "year": 2015,
+        "mpg": 15,
+        "horsepower": 381,
+        "price_range": "80000-85000",
+        "category": "suv"
+      },
+      {
+        "brand": "Toyota",
+        "model": "Sequoia",
+        "match_score": 0.4,
+        "key_features": [
+          "HP: 381",
+          "Use case: sport",
+          "Use case: performance"
+        ],
+        "year": 2015,
+        "mpg": 15,
+        "horsepower": 381,
+        "price_range": "60000-65000",
+        "category": "suv"
+      },
+      {
+        "brand": "Toyota",
+        "model": "Supra",
+        "match_score": 0.4,
+        "key_features": [
+          "HP: 320",
+          "Use case: sport",
+          "Use case: performance"
+        ],
+        "year": 1996,
+        "mpg": 19,
+        "horsepower": 320,
+        "price_range": "15000-20000",
+        "category": "coupe"
+      },
+      {
+        "brand": "Toyota",
+        "model": "Tundra",
+        "match_score": 0.4,
+        "key_features": [
+          "HP: 310",
+          "Use case: sport",
+          "Use case: performance"
+        ],
+        "year": 2015,
+        "mpg": 16,
+        "horsepower": 310,
+        "price_range": "30000-35000",
+        "category": "truck"
+      },
+      {
+        "brand": "BMW",
+        "model": "1 Series M",
+        "match_score": 0.4,
+        "key_features": [
+          "HP: 335",
+          "Use case: sport",
+          "Use case: performance"
+        ],
+        "year": 2011,
+        "mpg": 22,
+        "horsepower": 335,
+        "price_range": "45000-50000",
+        "category": "coupe"
+      },
+      {
+        "brand": "BMW",
+        "model": "1 Series",
+        "match_score": 0.4,
+        "key_features": [
+          "HP: 300",
+          "Use case: sport",
+          "Use case: performance"
+        ],
+        "year": 2011,
+        "mpg": 23,
+        "horsepower": 300,
+        "price_range": "40000-45000",
+        "category": "convertible"
+      },
+      {
+        "brand": "BMW",
+        "model": "3 Series Gran Turismo",
+        "match_score": 0.4,
+        "key_features": [
+          "HP: 300",
+          "Use case: sport",
+          "Use case: performance"
+        ],
+        "year": 2015,
+        "mpg": 25,
+        "horsepower": 300,
+        "price_range": "45000-50000",
+        "category": "hatchback"
+      },
+      {
+        "brand": "BMW",
+        "model": "4 Series",
+        "match_score": 0.4,
+        "key_features": [
+          "HP: 300",
+          "Use case: sport",
+          "Use case: performance"
+        ],
+        "year": 2015,
+        "mpg": 24,
+        "horsepower": 300,
+        "price_range": "55000-60000",
+        "category": "convertible"
+      },
+      {
+        "brand": "BMW",
+        "model": "5 Series Gran Turismo",
+        "match_score": 0.4,
+        "key_features": [
+          "HP: 300",
+          "Use case: sport",
+          "Use case: performance"
+        ],
+        "year": 2015,
+        "mpg": 23,
+        "horsepower": 300,
+        "price_range": "60000-65000",
+        "category": "hatchback"
+      },
+      {
+        "brand": "BMW",
+        "model": "5 Series",
+        "match_score": 0.4,
+        "key_features": [
+          "HP: 443",
+          "Use case: sport",
+          "Use case: performance"
+        ],
+        "year": 2015,
+        "mpg": 20,
+        "horsepower": 443,
+        "price_range": "65000-70000",
+        "category": "sedan"
+      }
+    ]
   },
   "family": {
-    "title": "Family SUVs",
-    "vehicles": ["Honda Odyssey", "Toyota Sienna", "Kia Carnival"],
-    "cargo_space": "150+ cu ft"
+    "title": "Voitures Familiales",
+    "description": "Voitures adaptées aux familles nombreuses",
+    "criteria": {
+      "min_seats": 7,
+      "category": "suv"
+    },
+    "recommended_specs": {
+      "min_seats": 7,
+      "min_safety_rating": 4.5,
+      "category": "suv"
+    },
+    "vehicles": [
+      {
+        "brand": "Toyota",
+        "model": "4Runner",
+        "match_score": 0.1,
+        "key_features": [],
+        "year": 2014,
+        "mpg": 20,
+        "horsepower": 270,
+        "price_range": "40000-45000",
+        "category": "suv"
+      },
+      {
+        "brand": "Toyota",
+        "model": "FJ Cruiser",
+        "match_score": 0.1,
+        "key_features": [],
+        "year": 2012,
+        "mpg": 18,
+        "horsepower": 260,
+        "price_range": "25000-30000",
+        "category": "suv"
+      },
+      {
+        "brand": "Toyota",
+        "model": "Highlander Hybrid",
+        "match_score": 0.1,
+        "key_features": [],
+        "year": 2014,
+        "mpg": 27,
+        "horsepower": 280,
+        "price_range": "45000-50000",
+        "category": "suv"
+      },
+      {
+        "brand": "Toyota",
+        "model": "Highlander",
+        "match_score": 0.1,
+        "key_features": [],
+        "year": 2015,
+        "mpg": 21,
+        "horsepower": 270,
+        "price_range": "30000-35000",
+        "category": "suv"
+      },
+      {
+        "brand": "Toyota",
+        "model": "Land Cruiser",
+        "match_score": 0.1,
+        "key_features": [],
+        "year": 2015,
+        "mpg": 15,
+        "horsepower": 381,
+        "price_range": "80000-85000",
+        "category": "suv"
+      },
+      {
+        "brand": "Toyota",
+        "model": "RAV4 EV",
+        "match_score": 0.1,
+        "key_features": [],
+        "year": 2012,
+        "mpg": 76,
+        "horsepower": 154,
+        "price_range": "45000-50000",
+        "category": "suv"
+      },
+      {
+        "brand": "Toyota",
+        "model": "RAV4 Hybrid",
+        "match_score": 0.1,
+        "key_features": [],
+        "year": 2016,
+        "mpg": 32,
+        "horsepower": 194,
+        "price_range": "25000-30000",
+        "category": "suv"
+      },
+      {
+        "brand": "Toyota",
+        "model": "RAV4",
+        "match_score": 0.1,
+        "key_features": [],
+        "year": 2015,
+        "mpg": 27,
+        "horsepower": 176,
+        "price_range": "25000-30000",
+        "category": "suv"
+      },
+      {
+        "brand": "Toyota",
+        "model": "Sequoia",
+        "match_score": 0.1,
+        "key_features": [],
+        "year": 2015,
+        "mpg": 15,
+        "horsepower": 381,
+        "price_range": "60000-65000",
+        "category": "suv"
+      },
+      {
+        "brand": "Honda",
+        "model": "CR-V",
+        "match_score": 0.1,
+        "key_features": [],
+        "year": 2014,
+        "mpg": 26,
+        "horsepower": 185,
+        "price_range": "25000-30000",
+        "category": "suv"
+      }
+    ]
+  },
+  "budget": {
+    "title": "Voitures Budget",
+    "description": "Voitures abordables et économiques",
+    "criteria": {
+      "max_price": 20000,
+      "use_cases": [
+        "quotidien",
+        "économique"
+      ]
+    },
+    "recommended_specs": {
+      "max_price": 20000,
+      "min_mpg": 30
+    },
+    "vehicles": [
+      {
+        "brand": "Honda",
+        "model": "Accord Hybrid",
+        "match_score": 0.2,
+        "key_features": [
+          "Use case: quotidien",
+          "Use case: économique"
+        ],
+        "year": 2014,
+        "mpg": 47,
+        "horsepower": 195,
+        "price_range": "30000-35000",
+        "category": "sedan"
+      },
+      {
+        "brand": "Honda",
+        "model": "Accord Plug-In Hybrid",
+        "match_score": 0.2,
+        "key_features": [
+          "Use case: quotidien",
+          "Use case: économique"
+        ],
+        "year": 2014,
+        "mpg": 46,
+        "horsepower": 196,
+        "price_range": "35000-40000",
+        "category": "sedan"
+      },
+      {
+        "brand": "Ford",
+        "model": "Fusion Hybrid",
+        "match_score": 0.2,
+        "key_features": [
+          "Use case: quotidien",
+          "Use case: économique"
+        ],
+        "year": 2015,
+        "mpg": 42,
+        "horsepower": 188,
+        "price_range": "25000-30000",
+        "category": "sedan"
+      },
+      {
+        "brand": "Volkswagen",
+        "model": "Jetta Hybrid",
+        "match_score": 0.2,
+        "key_features": [
+          "Use case: quotidien",
+          "Use case: économique"
+        ],
+        "year": 2013,
+        "mpg": 45,
+        "horsepower": 170,
+        "price_range": "25000-30000",
+        "category": "sedan"
+      },
+      {
+        "brand": "Tesla",
+        "model": "Model S",
+        "match_score": 0.2,
+        "key_features": [
+          "Use case: quotidien",
+          "Use case: économique"
+        ],
+        "year": 2014,
+        "mpg": 89,
+        "horsepower": 0,
+        "price_range": "75000-80000",
+        "category": "sedan"
+      },
+      {
+        "brand": "Toyota",
+        "model": "86",
+        "match_score": 0.1,
+        "key_features": [
+          "Use case: quotidien"
+        ],
+        "year": 2017,
+        "mpg": 24,
+        "horsepower": 205,
+        "price_range": "25000-30000",
+        "category": "coupe"
+      },
+      {
+        "brand": "Toyota",
+        "model": "Avalon Hybrid",
+        "match_score": 0.1,
+        "key_features": [
+          "Use case: quotidien"
+        ],
+        "year": 2015,
+        "mpg": 39,
+        "horsepower": 200,
+        "price_range": "35000-40000",
+        "category": "sedan"
+      },
+      {
+        "brand": "Toyota",
+        "model": "Avalon",
+        "match_score": 0.1,
+        "key_features": [
+          "Use case: quotidien"
+        ],
+        "year": 2015,
+        "mpg": 26,
+        "horsepower": 268,
+        "price_range": "35000-40000",
+        "category": "sedan"
+      },
+      {
+        "brand": "Toyota",
+        "model": "Camry Hybrid",
+        "match_score": 0.1,
+        "key_features": [
+          "Use case: quotidien"
+        ],
+        "year": 2015,
+        "mpg": 39,
+        "horsepower": 200,
+        "price_range": "25000-30000",
+        "category": "sedan"
+      },
+      {
+        "brand": "Toyota",
+        "model": "Camry Solara",
+        "match_score": 0.1,
+        "key_features": [
+          "Use case: quotidien"
+        ],
+        "year": 2006,
+        "mpg": 25,
+        "horsepower": 157,
+        "price_range": "20000-25000",
+        "category": "coupe"
+      }
+    ]
+  },
+  "compact": {
+    "title": "Voitures Compactes",
+    "description": "Voitures compactes pour la ville",
+    "criteria": {
+      "category": "compact",
+      "use_cases": [
+        "city"
+      ]
+    },
+    "recommended_specs": {
+      "category": "compact",
+      "max_price": 30000
+    },
+    "vehicles": [
+      {
+        "brand": "Toyota",
+        "model": "Prius c",
+        "match_score": 0.1,
+        "key_features": [
+          "Use case: city"
+        ],
+        "year": 2014,
+        "mpg": 49,
+        "horsepower": 99,
+        "price_range": "20000-25000",
+        "category": "hatchback"
+      },
+      {
+        "brand": "Toyota",
+        "model": "Prius Prime",
+        "match_score": 0.1,
+        "key_features": [
+          "Use case: city"
+        ],
+        "year": 2017,
+        "mpg": 54,
+        "horsepower": 121,
+        "price_range": "25000-30000",
+        "category": "hatchback"
+      },
+      {
+        "brand": "Toyota",
+        "model": "Prius v",
+        "match_score": 0.1,
+        "key_features": [
+          "Use case: city"
+        ],
+        "year": 2015,
+        "mpg": 42,
+        "horsepower": 134,
+        "price_range": "25000-30000",
+        "category": "wagon"
+      },
+      {
+        "brand": "Toyota",
+        "model": "Prius",
+        "match_score": 0.1,
+        "key_features": [
+          "Use case: city"
+        ],
+        "year": 2015,
+        "mpg": 49,
+        "horsepower": 134,
+        "price_range": "25000-30000",
+        "category": "hatchback"
+      },
+      {
+        "brand": "Toyota",
+        "model": "RAV4 EV",
+        "match_score": 0.1,
+        "key_features": [
+          "Use case: city"
+        ],
+        "year": 2012,
+        "mpg": 76,
+        "horsepower": 154,
+        "price_range": "45000-50000",
+        "category": "suv"
+      },
+      {
+        "brand": "Honda",
+        "model": "Accord Hybrid",
+        "match_score": 0.1,
+        "key_features": [
+          "Use case: city"
+        ],
+        "year": 2014,
+        "mpg": 47,
+        "horsepower": 195,
+        "price_range": "30000-35000",
+        "category": "sedan"
+      },
+      {
+        "brand": "Honda",
+        "model": "Accord Plug-In Hybrid",
+        "match_score": 0.1,
+        "key_features": [
+          "Use case: city"
+        ],
+        "year": 2014,
+        "mpg": 46,
+        "horsepower": 196,
+        "price_range": "35000-40000",
+        "category": "sedan"
+      },
+      {
+        "brand": "Honda",
+        "model": "Civic CRX",
+        "match_score": 0.1,
+        "key_features": [
+          "Use case: city"
+        ],
+        "year": 1990,
+        "mpg": 40,
+        "horsepower": 62,
+        "price_range": "0-5000",
+        "category": "hatchback"
+      },
+      {
+        "brand": "Honda",
+        "model": "Fit EV",
+        "match_score": 0.1,
+        "key_features": [
+          "Use case: city"
+        ],
+        "year": 2013,
+        "mpg": 118,
+        "horsepower": 0,
+        "price_range": "35000-40000",
+        "category": "hatchback"
+      },
+      {
+        "brand": "Honda",
+        "model": "Insight",
+        "match_score": 0.1,
+        "key_features": [
+          "Use case: city"
+        ],
+        "year": 2012,
+        "mpg": 42,
+        "horsepower": 98,
+        "price_range": "20000-25000",
+        "category": "hatchback"
+      }
+    ]
+  },
+  "suv": {
+    "title": "SUVs",
+    "description": "SUVs pour tous usages",
+    "criteria": {
+      "category": "suv"
+    },
+    "recommended_specs": {
+      "category": "suv",
+      "min_seats": 5
+    },
+    "vehicles": [
+      {
+        "brand": "Toyota",
+        "model": "4Runner",
+        "match_score": 0.1,
+        "key_features": [],
+        "year": 2014,
+        "mpg": 20,
+        "horsepower": 270,
+        "price_range": "40000-45000",
+        "category": "suv"
+      },
+      {
+        "brand": "Toyota",
+        "model": "FJ Cruiser",
+        "match_score": 0.1,
+        "key_features": [],
+        "year": 2012,
+        "mpg": 18,
+        "horsepower": 260,
+        "price_range": "25000-30000",
+        "category": "suv"
+      },
+      {
+        "brand": "Toyota",
+        "model": "Highlander Hybrid",
+        "match_score": 0.1,
+        "key_features": [],
+        "year": 2014,
+        "mpg": 27,
+        "horsepower": 280,
+        "price_range": "45000-50000",
+        "category": "suv"
+      },
+      {
+        "brand": "Toyota",
+        "model": "Highlander",
+        "match_score": 0.1,
+        "key_features": [],
+        "year": 2015,
+        "mpg": 21,
+        "horsepower": 270,
+        "price_range": "30000-35000",
+        "category": "suv"
+      },
+      {
+        "brand": "Toyota",
+        "model": "Land Cruiser",
+        "match_score": 0.1,
+        "key_features": [],
+        "year": 2015,
+        "mpg": 15,
+        "horsepower": 381,
+        "price_range": "80000-85000",
+        "category": "suv"
+      },
+      {
+        "brand": "Toyota",
+        "model": "RAV4 EV",
+        "match_score": 0.1,
+        "key_features": [],
+        "year": 2012,
+        "mpg": 76,
+        "horsepower": 154,
+        "price_range": "45000-50000",
+        "category": "suv"
+      },
+      {
+        "brand": "Toyota",
+        "model": "RAV4 Hybrid",
+        "match_score": 0.1,
+        "key_features": [],
+        "year": 2016,
+        "mpg": 32,
+        "horsepower": 194,
+        "price_range": "25000-30000",
+        "category": "suv"
+      },
+      {
+        "brand": "Toyota",
+        "model": "RAV4",
+        "match_score": 0.1,
+        "key_features": [],
+        "year": 2015,
+        "mpg": 27,
+        "horsepower": 176,
+        "price_range": "25000-30000",
+        "category": "suv"
+      },
+      {
+        "brand": "Toyota",
+        "model": "Sequoia",
+        "match_score": 0.1,
+        "key_features": [],
+        "year": 2015,
+        "mpg": 15,
+        "horsepower": 381,
+        "price_range": "60000-65000",
+        "category": "suv"
+      },
+      {
+        "brand": "Honda",
+        "model": "CR-V",
+        "match_score": 0.1,
+        "key_features": [],
+        "year": 2014,
+        "mpg": 26,
+        "horsepower": 185,
+        "price_range": "25000-30000",
+        "category": "suv"
+      }
+    ]
   }
 }
