@@ -91,9 +91,18 @@ class CarRecognitionChatbot:
                 response = self.intent_detector.get_response_template(intent)
             
             # Store in database if available
+            # user_id = None si pas connecté
+            user_id = getattr(self, "current_user_id", None)  # ou passer via process_message
+
             if self.db_manager:
-                self.db_manager.insert_chat(user_message, response or "Pas de réponse", intent)
-            
+                self.db_manager.insert_chat(
+                user_id=user_id,  # IMPORTANT
+                user_message=user_message,
+                bot_response=response or "Pas de réponse",
+                detected_intent=intent,
+                detected_entities=entities
+                )
+
             return {
                 "success": True,
                 "response": response or "Je ne suis pas sûr de comprendre. Pouvez-vous reformuler votre question ?",

@@ -1,246 +1,210 @@
-"""
-Database management for the Car Recognition system
-Supports both SQLite and PostgreSQL
-"""
-import sqlite3
-from pathlib import Path
-from typing import List, Tuple, Optional, Dict, Any
-from src.config import DATABASE_TYPE, SQLITE_DB_PATH, POSTGRES_CONFIG
-from src.logger import setup_logger
+import hashlib
+import secrets
+import psycopg2
+import uuid
+from psycopg2.extras import RealDictCursor
+import os
+import json
 
-logger = setup_logger(__name__)
-
-# Try to import psycopg2 for PostgreSQL
-try:
-    import psycopg2
-    from psycopg2.extras import RealDictCursor
-    POSTGRES_AVAILABLE = True
-except ImportError:
-    POSTGRES_AVAILABLE = False
-    logger.warning("psycopg2 not installed. PostgreSQL support unavailable. Install with: pip install psycopg2-binary")
+POSTGRES_CONFIG = {
+    'host': os.getenv('POSTGRES_HOST', 'localhost'),
+    'port': int(os.getenv('POSTGRES_PORT', 5432)),
+    'database': os.getenv('POSTGRES_DB', 'car_recognition'),
+    'user': os.getenv('POSTGRES_USER', 'postgres'),
+    'password': os.getenv('POSTGRES_PASSWORD', 'postgre')
+}
 
 class DatabaseManager:
-    """Manage database operations (SQLite or PostgreSQL)"""
-    
-    def __init__(self, db_path: Path = SQLITE_DB_PATH):
-        self.db_type = DATABASE_TYPE
-        self.db_path = db_path
-        
-        if self.db_type == "sqlite":
-            self.db_path.parent.mkdir(parents=True, exist_ok=True)
-            self.init_database()
-        elif self.db_type == "postgresql":
-            if not POSTGRES_AVAILABLE:
-                logger.error("PostgreSQL requested but psycopg2 not available. Falling back to SQLite.")
-                self.db_type = "sqlite"
-                self.init_database()
-            else:
-                # PostgreSQL tables are created via SQL script, not here
-                logger.info("Using PostgreSQL database. Make sure tables are created using scripts/create_postgres_database.sql")
-        else:
-            logger.warning(f"Unknown database type: {self.db_type}. Using SQLite.")
-            self.db_type = "sqlite"
-            self.init_database()
-    
+    """Handles user authentication, chat + detection history"""
+
     def _get_connection(self):
-        """Get database connection based on type"""
-        if self.db_type == "sqlite":
-            return sqlite3.connect(self.db_path)
-        elif self.db_type == "postgresql" and POSTGRES_AVAILABLE:
-            return psycopg2.connect(**POSTGRES_CONFIG)
-        else:
-            raise ValueError(f"Unsupported database type: {self.db_type}")
-    
-    def init_database(self) -> None:
-        """Initialize SQLite database with required tables (PostgreSQL uses external script)"""
-        if self.db_type != "sqlite":
-            return  # PostgreSQL tables created via SQL script
-        
+        return psycopg2.connect(**POSTGRES_CONFIG)
+
+    # -----------------------------
+    # PASSWORD HASHING
+    # -----------------------------
+    def _hash_password(self, password: str) -> str:
+        salt = secrets.token_hex(16)
+        pwd_hash = hashlib.sha256((salt + password).encode()).hexdigest()
+        return f"{salt}|{pwd_hash}"
+
+    def _verify_password(self, password: str, stored_hash: str) -> bool:
+        try:
+            salt, pwd_hash = stored_hash.split("|")
+            new_hash = hashlib.sha256((salt + password).encode()).hexdigest()
+            return new_hash == pwd_hash
+        except:
+            return False
+
+    # -----------------------------
+    # USER MANAGEMENT
+    # -----------------------------
+    def email_exists(self, email: str) -> bool:
         try:
             conn = self._get_connection()
             cursor = conn.cursor()
-            
-            # Detections table (simplified for SQLite compatibility)
-            cursor.execute('''
-                CREATE TABLE IF NOT EXISTS detections (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    image_name TEXT NOT NULL,
-                    brand TEXT NOT NULL,
-                    model TEXT NOT NULL,
-                    confidence REAL NOT NULL,
-                    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
-                )
-            ''')
-            
-            # Chat history table
-            cursor.execute('''
-                CREATE TABLE IF NOT EXISTS chat_history (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    user_message TEXT NOT NULL,
-                    bot_response TEXT NOT NULL,
-                    intent TEXT,
-                    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
-                )
-            ''')
-            
-            # Analysis results table
-            cursor.execute('''
-                CREATE TABLE IF NOT EXISTS analysis_results (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    detection_id INTEGER,
-                    analysis_type TEXT,
-                    result TEXT,
-                    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
-                    FOREIGN KEY (detection_id) REFERENCES detections(id)
-                )
-            ''')
-            
+            cursor.execute("SELECT 1 FROM users WHERE LOWER(email)=LOWER(%s)", (email,))
+            exists = cursor.fetchone() is not None
+            conn.close()
+            return exists
+        except:
+            return False
+
+    def create_user(self, full_name: str, email: str, password: str) -> dict:
+        try:
+            if self.email_exists(email):
+                return None
+
+            hashed_pwd = self._hash_password(password)
+
+            name_parts = full_name.strip().split(" ", 1)
+            first_name = name_parts[0]
+            last_name = name_parts[1] if len(name_parts) > 1 else ""
+
+            conn = self._get_connection()
+            cursor = conn.cursor(cursor_factory=RealDictCursor)
+
+            cursor.execute("""
+                INSERT INTO users (username, email, password_hash, first_name, last_name)
+                VALUES (%s, %s, %s, %s, %s)
+                RETURNING id, username, email
+            """, (email.split("@")[0], email.lower(), hashed_pwd, first_name, last_name))
+
+            user = cursor.fetchone()
             conn.commit()
             conn.close()
-            logger.info("SQLite database initialized successfully")
+
+            return dict(user)
+
         except Exception as e:
-            logger.error(f"Error initializing database: {e}")
-    
-    def insert_detection(self, image_name: str, brand: str, model: str, confidence: float, 
-                        user_id: Optional[int] = None, processing_time: Optional[float] = None,
-                        image_width: Optional[int] = None, image_height: Optional[int] = None) -> int:
-        """
-        Insert a car detection record
-        Supports both SQLite (simple) and PostgreSQL (full schema)
-        """
+            print("❌ Error creating user:", e)
+            return None
+
+
+    def authenticate_user(self, email: str, password: str):
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor(cursor_factory=RealDictCursor)
+
+            cursor.execute("""
+                SELECT id, username, email, password_hash, first_name, last_name
+                FROM users
+                WHERE LOWER(email)=LOWER(%s)
+            """, (email.lower(),))
+
+            user = cursor.fetchone()
+            conn.close()
+
+            if not user:
+                return None
+
+            if not self._verify_password(password, user["password_hash"]):
+                return None
+
+            return {
+                "id": user["id"],
+                "email": user["email"],
+                "username": user["username"],
+                "first_name": user["first_name"],
+                "last_name": user["last_name"]
+            }
+
+        except Exception as e:
+            print("❌ Error authenticating:", e)
+            return None
+
+    # -----------------------------
+    # CHAT HISTORY
+    # -----------------------------
+    def insert_chat(self, user_id, user_message, bot_response,
+                    detected_intent=None, detected_entities=None,
+                    response_time=None, session_id=None):
+
         try:
             conn = self._get_connection()
             cursor = conn.cursor()
-            
-            if self.db_type == "postgresql":
-                # PostgreSQL: use full schema
-                cursor.execute('''
-                    INSERT INTO detections 
-                    (user_id, original_filename, processing_time, image_width, image_height, 
-                     detection_count, avg_confidence, max_confidence) 
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
-                    RETURNING id
-                ''', (
-                    user_id,
-                    image_name,
-                    processing_time or 0.0,
-                    image_width,
-                    image_height,
-                    1,  # detection_count
-                    confidence,  # avg_confidence
-                    confidence   # max_confidence
-                ))
-                detection_id = cursor.fetchone()[0]
-            else:
-                # SQLite: use simple schema
-                cursor.execute(
-                    'INSERT INTO detections (image_name, brand, model, confidence) VALUES (?, ?, ?, ?)',
-                    (image_name, brand, model, confidence)
-                )
-                detection_id = cursor.lastrowid
-            
+
+            if session_id is None:
+                session_id = str(uuid.uuid4())
+
+            cursor.execute("""
+                INSERT INTO chat_history (
+                    user_id, session_id, user_message, user_message_tokens,
+                    bot_response, bot_response_tokens, detected_intent,
+                    detected_entities, response_time
+                ) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)
+            """, (
+                user_id,
+                session_id,
+                user_message,
+                len(user_message.split()),
+                bot_response,
+                len(bot_response.split()),
+                detected_intent,
+                json.dumps(detected_entities) if detected_entities else None,
+                response_time
+            ))
+
             conn.commit()
             conn.close()
-            return detection_id
+
         except Exception as e:
-            logger.error(f"Error inserting detection: {e}")
-            return -1
-    
-    def insert_chat(self, user_message: str, bot_response: str, intent: str = None,
-                    user_id: Optional[int] = None, session_id: Optional[str] = None) -> None:
-        """Insert a chat message"""
+            print("❌ Error inserting chat:", e)
+
+    def get_chat_history(self, limit=100):
         try:
             conn = self._get_connection()
             cursor = conn.cursor()
-            
-            if self.db_type == "postgresql":
-                # PostgreSQL: use full schema
-                cursor.execute('''
-                    INSERT INTO chat_history (user_id, session_id, user_message, bot_response, detected_intent)
-                    VALUES (%s, %s, %s, %s, %s)
-                ''', (user_id, session_id or 'default', user_message, bot_response, intent))
-            else:
-                # SQLite: use simple schema
-                cursor.execute(
-                    'INSERT INTO chat_history (user_message, bot_response, intent) VALUES (?, ?, ?)',
-                    (user_message, bot_response, intent)
-                )
-            
-            conn.commit()
+
+            cursor.execute("""
+                SELECT user_message, bot_response, detected_intent, created_at
+                FROM chat_history
+                ORDER BY created_at DESC
+                LIMIT %s
+            """, (limit,))
+
+            rows = cursor.fetchall()
             conn.close()
+            return rows
+
         except Exception as e:
-            logger.error(f"Error inserting chat: {e}")
-    
-    def get_detection_history(self, limit: int = 50, user_id: Optional[int] = None) -> List[Tuple]:
-        """Get detection history"""
+            print("❌ Error fetching chat history:", e)
+            return []
+
+    # -----------------------------
+    # DETECTION HISTORY
+    # -----------------------------
+    def get_detection_history(self, limit=100):
         try:
             conn = self._get_connection()
             cursor = conn.cursor()
-            
-            if self.db_type == "postgresql":
-                if user_id:
-                    cursor.execute('''
-                        SELECT id, original_filename as image_name, 
-                               (SELECT predicted_brand FROM detection_details WHERE detection_id = detections.id LIMIT 1) as brand,
-                               (SELECT predicted_model FROM detection_details WHERE detection_id = detections.id LIMIT 1) as model,
-                               avg_confidence as confidence, created_at as timestamp
-                        FROM detections 
-                        WHERE user_id = %s
-                        ORDER BY created_at DESC LIMIT %s
-                    ''', (user_id, limit))
-                else:
-                    cursor.execute('''
-                        SELECT id, original_filename as image_name,
-                               (SELECT predicted_brand FROM detection_details WHERE detection_id = detections.id LIMIT 1) as brand,
-                               (SELECT predicted_model FROM detection_details WHERE detection_id = detections.id LIMIT 1) as model,
-                               avg_confidence as confidence, created_at as timestamp
-                        FROM detections 
-                        ORDER BY created_at DESC LIMIT %s
-                    ''', (limit,))
-            else:
-                # SQLite
-                cursor.execute(
-                    'SELECT id, image_name, brand, model, confidence, timestamp FROM detections ORDER BY timestamp DESC LIMIT ?',
-                    (limit,)
-                )
-            
-            results = cursor.fetchall()
+
+            cursor.execute("""
+                SELECT id, processed_filename, predicted_brand, predicted_model,
+                       bbox_confidence, created_at
+                FROM detection_details
+                ORDER BY created_at DESC
+                LIMIT %s
+            """, (limit,))
+
+            rows = cursor.fetchall()
             conn.close()
-            return results
+            return rows
+
         except Exception as e:
-            logger.error(f"Error retrieving detection history: {e}")
+            print("❌ Error fetching detection history:", e)
             return []
     
-    def get_chat_history(self, limit: int = 50, user_id: Optional[int] = None) -> List[Tuple]:
-        """Get chat history"""
-        try:
-            conn = self._get_connection()
-            cursor = conn.cursor()
-            
-            if self.db_type == "postgresql":
-                if user_id:
-                    cursor.execute('''
-                        SELECT user_message, bot_response, detected_intent as intent, created_at as timestamp
-                        FROM chat_history 
-                        WHERE user_id = %s
-                        ORDER BY created_at DESC LIMIT %s
-                    ''', (user_id, limit))
-                else:
-                    cursor.execute('''
-                        SELECT user_message, bot_response, detected_intent as intent, created_at as timestamp
-                        FROM chat_history 
-                        ORDER BY created_at DESC LIMIT %s
-                    ''', (limit,))
-            else:
-                # SQLite
-                cursor.execute(
-                    'SELECT user_message, bot_response, intent, timestamp FROM chat_history ORDER BY timestamp DESC LIMIT ?',
-                    (limit,)
-                )
-            
-            results = cursor.fetchall()
-            conn.close()
-            return results
-        except Exception as e:
-            logger.error(f"Error retrieving chat history: {e}")
-            return []
+    def delete_detection(self, detection_id):
+        conn = self._get_connection()
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM detections WHERE id = %s", (detection_id,))
+        conn.commit()
+        conn.close()
+
+def delete_chat(self, chat_timestamp):
+    conn = self._get_connection()
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM chat_history WHERE created_at = %s", (chat_timestamp,))
+    conn.commit()
+    conn.close()
