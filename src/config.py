@@ -60,8 +60,8 @@ CNN_NUM_CLASSES = 196  # Stanford Cars dataset has 196 classes
 CNN_BATCH_SIZE = 32
 
 # Database Configuration
-DATABASE_TYPE = os.getenv("DATABASE_TYPE", "sqlite")  # Options: "sqlite", "postgresql", "mysql"
-SQLITE_DB_PATH = DATA_DIR / "car_recognition.db"
+# PostgreSQL is the only supported database
+DATABASE_TYPE = os.getenv("DATABASE_TYPE", "postgresql")
 
 # PostgreSQL Configuration
 POSTGRES_CONFIG = {

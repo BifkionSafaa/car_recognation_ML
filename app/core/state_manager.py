@@ -118,11 +118,19 @@ class StateManager:
     @staticmethod
     def get_db_manager():
         """Get or initialize the database manager"""
-        if StateManager.get("db_manager") is None:
-            from app.database import DatabaseManager
-            db_manager = DatabaseManager()
-            StateManager.set("db_manager", db_manager)
-        return StateManager.get("db_manager")
+        db_manager = StateManager.get("db_manager")
+        if db_manager is None:
+            try:
+                from app.database import DatabaseManager
+                db_manager = DatabaseManager()
+                StateManager.set("db_manager", db_manager)
+            except Exception as e:
+                import logging
+                logger = logging.getLogger(__name__)
+                logger.error(f"Failed to initialize DatabaseManager: {e}")
+                # Return None instead of raising to allow graceful degradation
+                return None
+        return db_manager
     
     @staticmethod
     def navigate_to(page: str) -> None:
@@ -146,6 +154,8 @@ class StateManager:
         if pipeline and hasattr(pipeline, 'get_performance_stats'):
             return pipeline.get_performance_stats()
         return {}
+
+
 
 
 

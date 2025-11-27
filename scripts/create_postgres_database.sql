@@ -449,3 +449,5 @@ COMMENT ON COLUMN detection_details.brand_confidence IS 'Confiance de la classif
 
 
 
+
+
