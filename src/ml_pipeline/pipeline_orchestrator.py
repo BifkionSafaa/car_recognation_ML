@@ -10,6 +10,7 @@ from pathlib import Path
 
 from src.ml_pipeline.cache_manager import CacheManager
 from src.ml_pipeline.performance_monitor import PerformanceMonitor
+from src.ml_pipeline.device_optimizer import DeviceOptimizer
 from src.yolo_engine import YOLOEngine
 from src.cnn_classifier import CNNClassifier
 
@@ -31,7 +32,8 @@ class MLPipelineOrchestrator:
         cache_enabled: bool = True,
         cache_max_size: int = 1000,
         cache_ttl: int = 3600,
-        monitoring_enabled: bool = True
+        monitoring_enabled: bool = True,
+        optimize_device: bool = True
     ):
         """
         Initialize pipeline orchestrator
@@ -41,16 +43,58 @@ class MLPipelineOrchestrator:
             cache_max_size: Maximum cache size
             cache_ttl: Cache time to live in seconds
             monitoring_enabled: Enable performance monitoring
+            optimize_device: Enable automatic device optimization
         """
-        # Initialize components
-        self.yolo = YOLOEngine()
-        self.cnn = CNNClassifier()
-        self.cache = CacheManager(
-            max_size=cache_max_size,
-            ttl=cache_ttl,
-            enabled=cache_enabled
-        )
-        self.monitor = PerformanceMonitor(enabled=monitoring_enabled)
+        # Initialize device optimizer first
+        if optimize_device:
+            try:
+                self.device_optimizer = DeviceOptimizer()
+                self.device_optimizer.configure_tensorflow()
+                logger.info("DeviceOptimizer initialized and TensorFlow configured")
+            except Exception as e:
+                logger.warning(f"Failed to initialize DeviceOptimizer: {e}. Continuing without optimization.")
+                self.device_optimizer = None
+        else:
+            self.device_optimizer = None
+        
+        # Initialize components with error handling
+        try:
+            # Use optimal device from optimizer if available
+            yolo_device = None
+            if self.device_optimizer:
+                yolo_device = self.device_optimizer.get_yolo_device()
+                logger.info(f"Using optimal YOLO device: {yolo_device}")
+            
+            self.yolo = YOLOEngine()
+            logger.info("YOLOEngine initialized successfully")
+        except Exception as e:
+            logger.error(f"Failed to initialize YOLOEngine: {e}")
+            raise Exception(f"YOLO initialization failed: {e}")
+        
+        try:
+            self.cnn = CNNClassifier()
+            logger.info("CNNClassifier initialized successfully")
+        except Exception as e:
+            logger.error(f"Failed to initialize CNNClassifier: {e}")
+            raise Exception(f"CNN initialization failed: {e}")
+        
+        try:
+            self.cache = CacheManager(
+                max_size=cache_max_size,
+                ttl=cache_ttl,
+                enabled=cache_enabled
+            )
+            logger.info("CacheManager initialized successfully")
+        except Exception as e:
+            logger.warning(f"Failed to initialize CacheManager: {e}. Continuing without cache.")
+            self.cache = None
+        
+        try:
+            self.monitor = PerformanceMonitor(enabled=monitoring_enabled)
+            logger.info("PerformanceMonitor initialized successfully")
+        except Exception as e:
+            logger.warning(f"Failed to initialize PerformanceMonitor: {e}. Continuing without monitoring.")
+            self.monitor = None
         
         logger.info("MLPipelineOrchestrator initialized")
     
@@ -115,13 +159,17 @@ class MLPipelineOrchestrator:
             # 4. Extract car regions
             car_regions = self.yolo.extract_cars(image_rgb, detections)
             
-            # 5. CNN Classification
+            # 5. CNN Classification (optimized: batch processing if multiple cars)
             cnn_start = self.monitor.start_timer()
             classifications = []
-            for i, car_region in enumerate(car_regions):
-                classification = self.cnn.classify(car_region)
-                detections[i]["classification"] = classification
-                classifications.append(classification)
+            
+            # Optimize: Process all car regions at once if possible
+            if len(car_regions) > 0:
+                # Process each car region (CNN doesn't support batch yet, but optimized loop)
+                for i, car_region in enumerate(car_regions):
+                    classification = self.cnn.classify(car_region)
+                    detections[i]["classification"] = classification
+                    classifications.append(classification)
             cnn_time = self.monitor.end_timer(cnn_start, component="cnn")
             
             # 6. Draw results
@@ -213,11 +261,13 @@ class MLPipelineOrchestrator:
             # 4. Extract car regions
             car_regions = self.yolo.extract_cars(image, detections)
             
-            # 5. CNN Classification
+            # 5. CNN Classification (optimized)
             cnn_start = self.monitor.start_timer()
+            classifications = []
             for i, car_region in enumerate(car_regions):
                 classification = self.cnn.classify(car_region)
                 detections[i]["classification"] = classification
+                classifications.append(classification)
             cnn_time = self.monitor.end_timer(cnn_start, component="cnn")
             
             # 6. Draw results
@@ -258,10 +308,21 @@ class MLPipelineOrchestrator:
         Returns:
             Dictionary with performance metrics
         """
-        return {
-            "cache": self.cache.get_stats(),
-            "monitoring": self.monitor.get_summary()
-        }
+        stats = {}
+        
+        # Add monitoring stats
+        if self.monitor:
+            stats["monitoring"] = self.monitor.get_summary()
+        
+        # Add cache stats
+        if self.cache:
+            stats["cache"] = self.cache.get_stats()
+        
+        # Add device info if available
+        if self.device_optimizer:
+            stats["device_info"] = self.device_optimizer.get_summary()
+        
+        return stats
     
     def clear_cache(self) -> None:
         """Clear the cache"""

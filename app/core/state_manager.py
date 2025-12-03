@@ -24,6 +24,10 @@ class StateManager:
             # Pipeline
             "pipeline": None,
             "pipeline_initialized": False,
+            "pipeline_initializing": False,
+            "pipeline_init_failed": False,
+            "pipeline_error": None,
+            "pipeline_error_trace": None,
             
             # Database
             "db_manager": None,
@@ -107,13 +111,67 @@ class StateManager:
     
     @staticmethod
     def get_pipeline():
-        """Get or initialize the ML pipeline"""
-        if not StateManager.get("pipeline_initialized"):
+        """Get or initialize the ML pipeline with robust error handling"""
+        # Check if pipeline already exists and is valid
+        existing_pipeline = StateManager.get("pipeline")
+        if existing_pipeline is not None:
+            return existing_pipeline
+        
+        # Check if initialization is in progress (to avoid multiple simultaneous initializations)
+        if StateManager.get("pipeline_initializing", False):
+            return None
+        
+        # Check if initialization already failed (don't retry immediately)
+        if StateManager.get("pipeline_init_failed", False):
+            return None
+        
+        # Mark as initializing
+        StateManager.set("pipeline_initializing", True)
+        
+        try:
             from src.predict import PredictionPipeline
-            pipeline = PredictionPipeline()
-            StateManager.set("pipeline", pipeline)
-            StateManager.set("pipeline_initialized", True)
-        return StateManager.get("pipeline")
+            import logging
+            logger = logging.getLogger(__name__)
+            
+            # Try new architecture first
+            try:
+                logger.info("Tentative d'initialisation du pipeline (nouvelle architecture)...")
+                pipeline = PredictionPipeline(use_new_architecture=True)
+                logger.info("✅ Pipeline initialisé avec succès (nouvelle architecture)")
+                StateManager.set("pipeline", pipeline)
+                StateManager.set("pipeline_initialized", True)
+                StateManager.set("pipeline_init_failed", False)
+                StateManager.set("pipeline_error", None)
+                return pipeline
+            except Exception as e:
+                import traceback
+                error_trace = traceback.format_exc()
+                logger.warning(f"⚠️ Nouvelle architecture échouée: {e}. Tentative avec legacy...")
+                logger.debug(f"Traceback: {error_trace}")
+                
+                # Try legacy architecture as fallback
+                try:
+                    logger.info("Tentative d'initialisation du pipeline (legacy)...")
+                    pipeline = PredictionPipeline(use_new_architecture=False)
+                    logger.info("✅ Pipeline initialisé avec succès (legacy)")
+                    StateManager.set("pipeline", pipeline)
+                    StateManager.set("pipeline_initialized", True)
+                    StateManager.set("pipeline_init_failed", False)
+                    StateManager.set("pipeline_error", None)
+                    return pipeline
+                except Exception as e2:
+                    error_trace2 = traceback.format_exc()
+                    logger.error(f"❌ Erreur initialisation legacy: {e2}")
+                    logger.error(f"Traceback complet: {error_trace2}")
+                    StateManager.set("pipeline", None)
+                    StateManager.set("pipeline_initialized", False)
+                    StateManager.set("pipeline_init_failed", True)
+                    StateManager.set("pipeline_error", str(e2))
+                    StateManager.set("pipeline_error_trace", error_trace2)
+                    return None
+        finally:
+            # Always clear the initializing flag
+            StateManager.set("pipeline_initializing", False)
     
     @staticmethod
     def get_db_manager():

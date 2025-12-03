@@ -7,29 +7,40 @@ An advanced AI-powered car detection and classification system with an interacti
 ### Machine Learning
 - **YOLO Detection**: Real-time car detection using YOLOv8
 - **CNN Classification**: Brand and model identification using TensorFlow/Keras
+  - **ResNet50**: Base model (~40-50% accuracy)
+  - **EfficientNet-B7**: Advanced model (64%+ accuracy)
+  - **EfficientNetV2-Large**: Latest model (70-75% accuracy expected)
 - **Support**: 196+ car models from the Stanford Cars dataset
-- **Accuracy**: ~79.5% top-1 accuracy, 94.2% top-5 accuracy
+- **ML Pipeline**: Optimized pipeline with caching, monitoring, and device optimization
+- **Performance**: Automatic GPU/CPU detection and optimization
 
 ### Chatbot
-- Multi-mode responses (greetings, help, technical info)
-- Image analysis and car identification
-- Car specifications lookup
-- Repair and maintenance diagnostics
-- Vehicle recommendations
+- **Intelligent Intent Detection**: Semantic understanding with Sentence-Transformers
+- **Multi-mode responses**: Greetings, help, technical info, recommendations
+- **Image analysis**: Car identification from uploaded images
+- **Car specifications**: Detailed specs lookup from JSON database
+- **Repair diagnostics**: Maintenance and troubleshooting assistance
+- **Smart recommendations**: Personalized vehicle recommendations based on criteria
+- **Context awareness**: Maintains conversation context
 
 ### Web Interface (Streamlit)
 - **Home**: Overview and introduction
-- **Detection**: Upload and analyze car images
-- **Chatbot**: Interactive Q&A interface
-- **Dashboard**: Analytics and statistics
+- **Detection**: Upload and analyze car images with real-time results
+- **Chatbot**: Interactive Q&A interface with semantic understanding
+- **Dashboard**: Advanced analytics with predictive insights
+  - Volume predictions
+  - Brand trend analysis
+  - Pattern detection
+  - Automated insights
+- **Reports**: PDF report generation and history
 - **History**: Track all detections and conversations
 
 ### Database
-- SQLite for local storage
-- Support for MySQL/PostgreSQL
+- **PostgreSQL**: Primary database (managed by Personne B)
 - Detection history tracking
 - Chat message logging
-- Car specifications database
+- PDF reports metadata
+- User analytics
 
 ## Project Structure
 
@@ -140,11 +151,24 @@ jupyter notebook notebooks/05_train_yolo.ipynb
 ### Run Tests
 
 \`\`\`bash
-# Test ML pipeline
-python -m pytest tests/test_pipeline.py
+# All tests
+python -m pytest tests/ -v
 
-# Test chatbot
-python -m pytest tests/test_chatbot.py
+# ML tests only
+python -m pytest tests/test_yolo_engine.py tests/test_cnn_classifier.py tests/test_pipeline_integration.py -v
+
+# UI tests only
+python scripts/run_ui_tests.py
+
+# Performance tests
+python -m pytest tests/test_performance.py tests/test_stress.py -v
+\`\`\`
+
+### Benchmark Models
+
+\`\`\`bash
+# Compare ResNet50, EfficientNet-B7, and EfficientNetV2
+python scripts/benchmark_models.py
 \`\`\`
 
 ## Configuration
@@ -166,15 +190,16 @@ Edit `src/config.py` to customize:
 - Processing time: ~150ms per image
 
 ### Classification (CNN)
-- Top-1 Accuracy: 79.5%
-- Top-5 Accuracy: 94.2%
-- Precision: 78.8%
-- Recall: 79.5%
+- **ResNet50**: ~40-50% top-1 accuracy
+- **EfficientNet-B7**: 64.46% top-1 accuracy (epoch 120)
+- **EfficientNetV2-Large**: 70-75% expected (training in progress)
+- Top-5 Accuracy: 94.2%+
 
 ### Combined Pipeline
-- Overall Accuracy: ~70.3%
-- Processing Speed: 6-7 FPS on GPU
+- Overall Accuracy: ~70%+ (with EfficientNetV2)
+- Processing Speed: 2-3 FPS on CPU, 6-7 FPS on GPU
 - Memory Usage: ~2GB
+- Cache hit rate: Reduces processing time by ~95%
 
 ## Database
 

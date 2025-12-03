@@ -37,7 +37,18 @@ def show_chatbot():
     
     # Chat input
     st.markdown("### Your Message")
-    user_input = st.text_input("Type your message:", key="user_input")
+    
+    # Vérifier s'il y a une suggestion du dashboard
+    default_value = ""
+    if 'chatbot_suggestion' in st.session_state and st.session_state.chatbot_suggestion:
+        default_value = st.session_state.chatbot_suggestion
+        # Afficher un message informatif
+        st.info(f"💡 **Suggestion du Dashboard** : {default_value}")
+        # Nettoyer la suggestion après l'avoir utilisée
+        suggestion_used = st.session_state.chatbot_suggestion
+        st.session_state.chatbot_suggestion = ""  # Nettoyer après affichage
+    
+    user_input = st.text_input("Type your message:", value=default_value, key="user_input")
     
     col1, col2 = st.columns([3, 1])
     

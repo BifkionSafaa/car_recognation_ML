@@ -7,10 +7,10 @@ def show_home():
     """Display home page"""
     st.markdown("""
     <div style='text-align: center; padding: 40px 0;'>
-        <h1 style='font-size: 3.5rem; margin: 0; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; color: #667eea;'>
+        <h1 style='font-size: 3.5rem; margin: 0; background: linear-gradient(135deg, #6366f1, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; color: #6366f1;'>
             🚗 Car Recognition System
         </h1>
-        <p style='font-size: 1.2rem; color: #4b5563; margin-top: 10px;'>
+        <p style='font-size: 1.2rem; color: #64748b; margin-top: 10px;'>
             Détection et classification de voitures avec Intelligence Artificielle
         </p>
     </div>
@@ -23,8 +23,8 @@ def show_home():
         st.markdown("""
         <div class='card' style='text-align: center; padding: 30px;'>
             <div style='font-size: 3rem; margin-bottom: 15px;'>🔍</div>
-            <h3 style='color: #667eea; margin: 15px 0;'>Détection</h3>
-            <p style='color: #4b5563; line-height: 1.6;'>
+            <h3 style='color: #6366f1; margin: 15px 0;'>Détection</h3>
+            <p style='color: #64748b; line-height: 1.6;'>
                 Uploadez des images pour détecter et identifier des voitures avec des modèles IA avancés.
             </p>
         </div>
@@ -34,8 +34,8 @@ def show_home():
         st.markdown("""
         <div class='card' style='text-align: center; padding: 30px;'>
             <div style='font-size: 3rem; margin-bottom: 15px;'>💬</div>
-            <h3 style='color: #667eea; margin: 15px 0;'>Chatbot</h3>
-            <p style='color: #4b5563; line-height: 1.6;'>
+            <h3 style='color: #6366f1; margin: 15px 0;'>Chatbot</h3>
+            <p style='color: #64748b; line-height: 1.6;'>
                 Obtenez des spécifications, des conseils de réparation et des recommandations de voitures.
             </p>
         </div>
@@ -45,8 +45,8 @@ def show_home():
         st.markdown("""
         <div class='card' style='text-align: center; padding: 30px;'>
             <div style='font-size: 3rem; margin-bottom: 15px;'>📊</div>
-            <h3 style='color: #667eea; margin: 15px 0;'>Dashboard</h3>
-            <p style='color: #4b5563; line-height: 1.6;'>
+            <h3 style='color: #6366f1; margin: 15px 0;'>Dashboard</h3>
+            <p style='color: #64748b; line-height: 1.6;'>
                 Visualisez les statistiques et analyses de votre historique de détections.
             </p>
         </div>

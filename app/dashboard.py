@@ -1,5 +1,5 @@
 """
-Analytics dashboard page - Task 6: Basic Metrics Dashboard
+Analytics dashboard page - Task 6: Basic Metrics Dashboard + Task 15: Predictive Analytics
 """
 import streamlit as st
 import sys
@@ -8,10 +8,21 @@ from collections import Counter
 from datetime import datetime, timedelta
 import pandas as pd
 
+# Try to import plotly (optional for Task 15)
+try:
+    import plotly.express as px
+    import plotly.graph_objects as go
+    PLOTLY_AVAILABLE = True
+except ImportError:
+    PLOTLY_AVAILABLE = False
+    px = None
+    go = None
+
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from app.database import DatabaseManager
 from app.core.state_manager import StateManager
+from src.analytics import PredictiveAnalytics, PatternDetector, InsightsGenerator
 
 
 def compute_analytics_data(detections):
@@ -326,7 +337,275 @@ def show_dashboard():
     
     st.markdown("---")
     
-    # ========== SECTION 7: SUMMARY STATS ==========
+    # ========== SECTION 7: PREDICTIVE ANALYTICS (Task 15) ==========
+    st.markdown("### 🔮 Analytics Prédictives")
+    st.markdown("Prédictions et tendances basées sur les données historiques")
+    
+    try:
+        predictive = PredictiveAnalytics()
+        pattern_detector = PatternDetector()
+        insights_gen = InsightsGenerator()
+        
+        # Sous-sections avec onglets
+        tab1, tab2, tab3, tab4 = st.tabs(["💡 Insights", "📈 Prédictions", "🔍 Patterns", "📊 Visualisations"])
+        
+        with tab1:
+            st.markdown("#### 💡 Insights Automatiques")
+            insights = insights_gen.generate_insights(detections)
+            
+            if insights:
+                for insight in insights:
+                    priority_color = {
+                        "high": "🔴",
+                        "medium": "🟡",
+                        "low": "🟢"
+                    }
+                    icon = priority_color.get(insight.get("priority", "low"), "ℹ️")
+                    
+                    st.info(f"{insight.get('icon', '💡')} {insight['message']}")
+            else:
+                st.info("Pas encore assez de données pour générer des insights.")
+        
+        with tab2:
+            st.markdown("#### 📈 Prédictions de Tendances")
+            
+            col1, col2 = st.columns(2)
+            
+            with col1:
+                st.markdown("**Prédiction de Volume**")
+                volume_pred = predictive.predict_detection_volume(detections, days_ahead=7)
+                if volume_pred:
+                    st.metric(
+                        "Détections prévues (7 jours)",
+                        f"{volume_pred['predicted_total']:.0f}",
+                        delta=f"{volume_pred['trend']}"
+                    )
+                    st.caption(f"Confiance: {volume_pred['confidence']:.0%}")
+                else:
+                    st.info("Pas assez de données pour prédire le volume.")
+            
+            with col2:
+                st.markdown("**Prédiction de Confiance**")
+                conf_pred = predictive.predict_confidence_trend(detections, days_ahead=7)
+                if conf_pred:
+                    st.metric(
+                        "Confiance moyenne prévue",
+                        f"{conf_pred['predicted_avg']:.1%}",
+                        delta=f"{conf_pred['trend']}"
+                    )
+                    st.caption(f"Confiance: {conf_pred['confidence']:.0%}")
+                else:
+                    st.info("Pas assez de données pour prédire la confiance.")
+            
+            st.markdown("---")
+            st.markdown("**Prédictions par Marque (Top 5)**")
+            brand_preds = predictive.predict_brand_trends(detections, days_ahead=7)
+            if brand_preds:
+                top_5_preds = list(brand_preds.items())[:5]
+                for brand, data in top_5_preds:
+                    with st.expander(f"{brand} - Tendance: {data['trend']}"):
+                        st.write(f"**Prédictions pour les 7 prochains jours:**")
+                        st.write(f"- Total prévu: {data['predicted_total']:.0f} détections")
+                        st.write(f"- Moyenne actuelle: {data['current_avg']:.1f} détections/jour")
+                        st.write(f"- Confiance: {data['confidence']:.0%}")
+            else:
+                st.info("Pas assez de données pour prédire les tendances de marques.")
+        
+        with tab3:
+            st.markdown("#### 🔍 Patterns Détectés")
+            
+            # Saisonnalité
+            seasonality = pattern_detector.detect_seasonality(detections)
+            if seasonality:
+                col1, col2 = st.columns(2)
+                
+                with col1:
+                    if "most_active_day" in seasonality:
+                        day_data = seasonality["most_active_day"]
+                        st.markdown("**Jour le plus actif**")
+                        st.write(f"📅 {day_data['day']}: {day_data['count']} détections ({day_data['percentage']:.1f}%)")
+                        
+                        # Graphique des jours
+                        days_df = pd.DataFrame(list(day_data['all_days'].items()), columns=['Jour', 'Détections'])
+                        if PLOTLY_AVAILABLE:
+                            fig = px.bar(days_df, x='Jour', y='Détections', title="Détections par jour de la semaine")
+                            st.plotly_chart(fig, use_container_width=True)
+                        else:
+                            st.bar_chart(days_df.set_index('Jour'))
+                
+                with col2:
+                    if "most_active_hour" in seasonality:
+                        hour_data = seasonality["most_active_hour"]
+                        st.markdown("**Heure la plus active**")
+                        st.write(f"🕐 {hour_data['hour']}h: {hour_data['count']} détections ({hour_data['percentage']:.1f}%)")
+                        
+                        # Graphique des heures
+                        hours_df = pd.DataFrame(list(hour_data['all_hours'].items()), columns=['Heure', 'Détections'])
+                        hours_df = hours_df.sort_values('Heure')
+                        if PLOTLY_AVAILABLE:
+                            fig = px.line(hours_df, x='Heure', y='Détections', title="Détections par heure", markers=True)
+                            st.plotly_chart(fig, use_container_width=True)
+                        else:
+                            st.line_chart(hours_df.set_index('Heure'))
+            
+            # Patterns de croissance
+            st.markdown("---")
+            st.markdown("**Patterns de Croissance**")
+            growth_patterns = pattern_detector.detect_growth_patterns(detections)
+            if growth_patterns:
+                growth_list = []
+                for brand, data in list(growth_patterns.items())[:10]:
+                    growth_list.append({
+                        'Marque': brand,
+                        'Période 1': data['first_period'],
+                        'Période 2': data['second_period'],
+                        'Taux de croissance': f"{data['growth_rate']:.1f}%",
+                        'Tendance': data['trend']
+                    })
+                growth_df = pd.DataFrame(growth_list)
+                st.dataframe(growth_df, use_container_width=True, hide_index=True)
+            else:
+                st.info("Pas assez de données pour détecter des patterns de croissance.")
+        
+        with tab4:
+            st.markdown("#### 📊 Visualisations Avancées")
+            
+            # Heatmap de corrélations
+            if len(detections) >= 10:
+                st.markdown("**Heatmap des Marques les Plus Détectées**")
+                brand_counts = Counter([d[2] for d in detections if len(d) > 2 and d[2]])
+                top_brands = [brand for brand, _ in brand_counts.most_common(10)]
+                
+                if top_brands:
+                    # Créer une matrice de co-occurrences
+                    co_occurrence = {}
+                    daily_brands = {}
+                    for detection in detections:
+                        if len(detection) > 5 and detection[2] and detection[5]:
+                            brand = detection[2]
+                            if brand in top_brands:
+                                ts = detection[5]
+                                try:
+                                    if isinstance(ts, str):
+                                        date = datetime.fromisoformat(ts.replace('Z', '+00:00')).date()
+                                    elif isinstance(ts, datetime):
+                                        date = ts.date()
+                                    else:
+                                        continue
+                                    if date not in daily_brands:
+                                        daily_brands[date] = []
+                                    daily_brands[date].append(brand)
+                                except:
+                                    continue
+                    
+                    # Construire la matrice
+                    matrix_data = []
+                    for brand1 in top_brands:
+                        row = []
+                        for brand2 in top_brands:
+                            if brand1 == brand2:
+                                row.append(brand_counts.get(brand1, 0))
+                            else:
+                                co_occ = sum(1 for brands in daily_brands.values() 
+                                            if brand1 in brands and brand2 in brands)
+                                row.append(co_occ)
+                        matrix_data.append(row)
+                    
+                    # Créer le heatmap
+                    if PLOTLY_AVAILABLE:
+                        fig = go.Figure(data=go.Heatmap(
+                            z=matrix_data,
+                            x=top_brands,
+                            y=top_brands,
+                            colorscale='Viridis',
+                            text=matrix_data,
+                            texttemplate='%{text}',
+                            textfont={"size": 10}
+                        ))
+                        fig.update_layout(
+                            title="Matrice de Co-occurrences des Marques",
+                            xaxis_title="Marque",
+                            yaxis_title="Marque",
+                            width=700,
+                            height=600
+                        )
+                        st.plotly_chart(fig, use_container_width=True)
+                    else:
+                        st.info("💡 Installez plotly pour voir le heatmap interactif: pip install plotly")
+                        # Afficher une version simple
+                        st.dataframe(pd.DataFrame(matrix_data, index=top_brands, columns=top_brands))
+            
+            # Graphique de tendances avec intervalles de confiance
+            if analytics["daily_counts"] and len(analytics["daily_counts"]) >= 7:
+                st.markdown("---")
+                st.markdown("**Tendances avec Prédictions**")
+                
+                dates = sorted(analytics["daily_counts"].keys())
+                counts = [analytics["daily_counts"][date] for date in dates]
+                
+                # Prédictions
+                volume_pred = predictive.predict_detection_volume(detections, days_ahead=7)
+                if volume_pred:
+                    last_date = dates[-1]
+                    future_dates = [last_date + timedelta(days=i+1) for i in range(7)]
+                    future_counts = volume_pred.get("predicted_daily", [])
+                    
+                    # Créer le graphique
+                    if PLOTLY_AVAILABLE:
+                        fig = go.Figure()
+                        
+                        # Données historiques
+                        fig.add_trace(go.Scatter(
+                            x=dates,
+                            y=counts,
+                            mode='lines+markers',
+                            name='Données historiques',
+                            line=dict(color='blue', width=2)
+                        ))
+                        
+                        # Prédictions
+                        if future_counts:
+                            fig.add_trace(go.Scatter(
+                                x=future_dates,
+                                y=future_counts,
+                                mode='lines+markers',
+                                name='Prédictions',
+                                line=dict(color='red', width=2, dash='dash')
+                            ))
+                        
+                        fig.update_layout(
+                            title="Évolution des Détections avec Prédictions (7 jours)",
+                            xaxis_title="Date",
+                            yaxis_title="Nombre de détections",
+                            hovermode='x unified'
+                        )
+                        st.plotly_chart(fig, use_container_width=True)
+                    else:
+                        st.info("💡 Installez plotly pour voir les graphiques interactifs: pip install plotly")
+                        # Afficher une version simple
+                        all_dates = dates + future_dates
+                        all_counts = counts + future_counts
+                        df_pred = pd.DataFrame({
+                            "Date": all_dates,
+                            "Détections": all_counts
+                        }).set_index("Date")
+                        st.line_chart(df_pred)
+    
+    except ImportError as e:
+        if not PLOTLY_AVAILABLE:
+            st.warning("⚠️ Plotly n'est pas installé. Les visualisations avancées ne sont pas disponibles.")
+            st.info("💡 Installez plotly avec: pip install plotly")
+        else:
+            st.warning(f"⚠️ Erreur d'import: {e}")
+    except Exception as e:
+        st.error(f"❌ Erreur lors du calcul des analytics prédictives: {e}")
+        import traceback
+        with st.expander("🔍 Détails de l'erreur"):
+            st.code(traceback.format_exc())
+    
+    st.markdown("---")
+    
+    # ========== SECTION 8: SUMMARY STATS ==========
     with st.expander("📊 Résumé Statistique Complet"):
         st.markdown(f"""
         **Statistiques Globales:**

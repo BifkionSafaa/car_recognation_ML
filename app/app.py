@@ -23,9 +23,6 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Set theme to light for better visibility (or dark if preferred)
-# You can change this in Streamlit settings: Settings > Theme
-
 # Initialize session state (ORIGINAL DISPLAY)
 if "page" not in st.session_state:
     st.session_state.page = "Home"
@@ -36,35 +33,38 @@ if css_path.exists():
     with open(css_path, "r", encoding="utf-8") as f:
         st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
 
+
 # Sidebar navigation with icons (ORIGINAL DISPLAY)
 with st.sidebar:
     st.markdown("""
     <div style='text-align: center; padding: 20px 0;'>
         <h1 style='font-size: 2rem; margin: 0;'>🚗</h1>
-        <h2 style='font-size: 1.2rem; margin: 10px 0; color: #667eea;'>Car Recognition</h2>
+        <h2 style='font-size: 1.2rem; margin: 10px 0; color: #6366f1;'>Car Recognition</h2>
     </div>
     """, unsafe_allow_html=True)
     
     st.markdown("---")
     
-    # Navigation with icons
+    # Navigation with icons - Modern menu style
+    from app.components.navigation import render_modern_navigation
+    
     nav_options = {
         "Home": "🏠",
         "Detection": "🔍",
         "Chatbot": "💬",
+        "Recommendations": "🎯",
         "Dashboard": "📊",
-        "History": "📜"
+        "Reports": "📄",
+        "History": "📜",
+        "Aide": "📚",
+        "Test Colors": "🎨"
     }
     
-    st.markdown("### Navigation")
-    page = st.radio(
-        "Select a page:",
-        list(nav_options.keys()),
-        format_func=lambda x: f"{nav_options[x]} {x}",
-        label_visibility="collapsed",
-        key="nav_radio"
-    )
-    st.session_state.page = page
+    # Si la page a été changée programmatiquement, utiliser cette valeur
+    current_page = st.session_state.get("page", "Home")
+    
+    # Render modern navigation menu (replaces st.radio)
+    render_modern_navigation(nav_options, current_page)
     
     st.markdown("---")
     
@@ -85,15 +85,23 @@ with st.sidebar:
 from app.home import show_home
 from app.detection import show_detection
 from app.chatbot import show_chatbot
+from app.recommendations import show_recommendations
 from app.dashboard import show_dashboard
+from app.reports import show_reports
 from app.history import show_history
+from app.help import show_help
+from app.test_colors import show_color_test
 
 pages = {
     "Home": show_home,
     "Detection": show_detection,
     "Chatbot": show_chatbot,
+    "Recommendations": show_recommendations,
     "Dashboard": show_dashboard,
-    "History": show_history
+    "Reports": show_reports,
+    "History": show_history,
+    "Aide": show_help,
+    "Test Colors": show_color_test
 }
 
 # Display selected page
