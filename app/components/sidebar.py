@@ -47,4 +47,4 @@ def render_sidebar():
             with col2:
                 if st.button(page, key=f"btn_{page}"):
                     StateManager.navigate_to(page)
-                    st.experimental_rerun()
+                    st.rerun()  # Changed from st.experimental_rerun() to st.rerun()

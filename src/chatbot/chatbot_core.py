@@ -165,7 +165,7 @@ class CarRecognitionChatbot:
             "oil_change": "Vidange d'huile",
             "transmission": "Problème de transmission"
         }
-        
+
         issue_name = issue_names.get(issue_type, issue_type)
         
         lines = [

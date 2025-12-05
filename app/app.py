@@ -11,9 +11,6 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from core.state_manager import StateManager
 
-# Initialize global state
-StateManager.init_defaults()
-
 # Page configuration
 st.set_page_config(
     page_title="Car Recognition System",
@@ -42,12 +39,17 @@ if css_path.exists():
 if "user_connected" not in st.session_state:
     st.session_state.user_connected = False
     st.session_state.current_user = None
-
-# Initialize Database Manager
-if "db_manager" not in st.session_state or st.session_state.db_manager is None:
+    st.session_state.page = "Home"
+    
+# Initialize Database and Analytics Managers
+if "db_manager" not in st.session_state:
     from app.database import DatabaseManager
     st.session_state.db_manager = DatabaseManager()
 
+# IMPORTANT: Initialize analytics only once
+if "analytics" not in st.session_state:
+    from app.database import AnalyticsManager
+    st.session_state.analytics = AnalyticsManager(st.session_state.db_manager._get_connection)
 
 # -----------------------------------------
 #  🔐 AUTHENTICATION
@@ -98,7 +100,7 @@ else:
         "History": show_history
     }
 
-    current_page = StateManager.get("page", "Home")
+    current_page = st.session_state.get("page", "Home")
 
     if current_page in pages:
         pages[current_page]()
