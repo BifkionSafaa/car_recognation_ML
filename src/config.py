@@ -30,18 +30,31 @@ LABEL_ENCODER_PATH = MODELS_DIR / "label_encoder.pkl"
 # Dataset Configuration
 # Structure réelle du dataset Stanford Cars:
 #   data/dataset_cars/
-#     - cars_train/cars_train/  (8144 images d'entraînement)
+#     - cars_train/cars_train/  (8144 images d'entraînement - ORIGINAL)
+#     - cars_train_balanced/cars_train_balanced/  (8232 images équilibrées - NOUVEAU)
 #     - cars_test/cars_test/    (8041 images de test)
-#     - car_devkit/devkit/      (annotations et métadonnées)
+#     - car_devkit/devkit/      (annotations et métadonnées - ORIGINAL)
+#     - car_devkit_balanced/devkit/  (annotations équilibrées - NOUVEAU)
 DATASET_CARS_DIR = DATA_DIR / "dataset_cars"  # Main Stanford Cars dataset directory
-TRAIN_DIR = DATASET_CARS_DIR / "cars_train" / "cars_train"  # Training images directory
+
+# NOUVEAU DATASET ÉQUILIBRÉ (parfaitement équilibré: 42 images/classe)
+USE_BALANCED_DATASET = True  # Utilise le dataset équilibré (42 images/classe, ratio 1.00x)
+
+if USE_BALANCED_DATASET:
+    TRAIN_DIR = DATASET_CARS_DIR / "cars_train_balanced" / "cars_train_balanced"  # Dataset équilibré
+    DEVKIT_DIR = DATASET_CARS_DIR / "car_devkit_balanced" / "devkit"  # Annotations équilibrées
+    print("✅ Utilisation du dataset ÉQUILIBRÉ (42 images/classe)")
+else:
+    TRAIN_DIR = DATASET_CARS_DIR / "cars_train" / "cars_train"  # Dataset original
+    DEVKIT_DIR = DATASET_CARS_DIR / "car_devkit" / "devkit"  # Annotations originales
+    print("ℹ️  Utilisation du dataset ORIGINAL")
+
 TEST_DIR = DATASET_CARS_DIR / "cars_test" / "cars_test"      # Test images directory
-DEVKIT_DIR = DATASET_CARS_DIR / "car_devkit" / "devkit"     # Annotations and metadata directory
 
 # Annotation files
 CARS_META_PATH = DEVKIT_DIR / "cars_meta.mat"              # Class names metadata
 CARS_TRAIN_ANNOS_PATH = DEVKIT_DIR / "cars_train_annos.mat" # Training annotations
-CARS_TEST_ANNOS_PATH = DEVKIT_DIR / "cars_test_annos.mat"  # Test annotations
+CARS_TEST_ANNOS_PATH = DATASET_CARS_DIR / "car_devkit" / "devkit" / "cars_test_annos.mat"  # Test annotations (toujours depuis original)
 
 # Alternative: Si vous avez un dataset avec structure train/test simple
 # DATASET_DIR = DATA_DIR / "dataset"  # Pour structure: data/dataset/train/ et data/dataset/test/

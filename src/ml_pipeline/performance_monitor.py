@@ -149,15 +149,27 @@ class PerformanceMonitor:
         Returns:
             Dictionary with all performance metrics
         """
-        return {
+        throughput = self.get_throughput()
+        latency_stats = self.get_latency_stats()
+        
+        summary = {
             "enabled": self.enabled,
             "latency": {
-                "total": self.get_latency_stats(),
+                "total": latency_stats,
                 "yolo": self.get_latency_stats("yolo"),
                 "cnn": self.get_latency_stats("cnn")
             },
-            "throughput": self.get_throughput()
+            "throughput": throughput,
+            "total_requests": self.request_count,
+            "error_count": self.error_count
         }
+        
+        # Add computed metrics
+        if latency_stats["count"] > 0:
+            summary["avg_latency"] = latency_stats["mean"]
+            summary["throughput"] = throughput.get("requests_per_second", 0)
+        
+        return summary
     
     def reset(self) -> None:
         """Reset all metrics"""
@@ -168,6 +180,8 @@ class PerformanceMonitor:
         self.error_count = 0
         self.start_time = time.time()
         logger.info("PerformanceMonitor reset")
+
+
 
 
 

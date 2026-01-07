@@ -1,3 +1,0 @@
-"""
-Streamlit application module
-"""

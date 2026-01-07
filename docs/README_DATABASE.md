@@ -143,3 +143,5 @@ pip install psycopg2-binary
 ### Erreur : "table does not exist"
 - Exécuter le script SQL : `scripts/create_postgres_database.sql`
 
+
+

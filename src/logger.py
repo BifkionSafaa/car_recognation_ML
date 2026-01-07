@@ -3,8 +3,12 @@ Logging utility for the Car Recognition system
 """
 import logging
 import logging.handlers
+import os
 from pathlib import Path
 from src.config import LOGS_DIR, LOG_LEVEL, LOG_FORMAT
+
+# Check if in production
+ENVIRONMENT = os.getenv("ENVIRONMENT", "development")
 
 def setup_logger(name: str) -> logging.Logger:
     """
@@ -17,18 +21,28 @@ def setup_logger(name: str) -> logging.Logger:
         Configured logger instance
     """
     logger = logging.getLogger(name)
-    logger.setLevel(LOG_LEVEL)
+    
+    # Use production log level if in production
+    if ENVIRONMENT == "production":
+        logger.setLevel(logging.WARNING)  # Less verbose in production
+    else:
+        logger.setLevel(LOG_LEVEL)
     
     # Create formatter
     formatter = logging.Formatter(LOG_FORMAT)
     
-    # Console handler
-    console_handler = logging.StreamHandler()
-    console_handler.setFormatter(formatter)
-    logger.addHandler(console_handler)
+    # Console handler (only in development)
+    if ENVIRONMENT != "production":
+        console_handler = logging.StreamHandler()
+        console_handler.setFormatter(formatter)
+        logger.addHandler(console_handler)
     
     # File handler
-    log_file = LOGS_DIR / f"{name.replace('.', '_')}.log"
+    if ENVIRONMENT == "production":
+        log_file = LOGS_DIR / "production.log"
+    else:
+        log_file = LOGS_DIR / f"{name.replace('.', '_')}.log"
+    
     file_handler = logging.handlers.RotatingFileHandler(
         log_file,
         maxBytes=10 * 1024 * 1024,  # 10 MB

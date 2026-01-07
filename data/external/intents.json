@@ -1,0 +1,127 @@
+{
+  "intents": [
+    {
+      "tag": "car_detection",
+      "patterns": [
+        "identifie cette voiture",
+        "quelle est cette voiture",
+        "analyse cette image",
+        "détecte la voiture sur la photo",
+        "c'est quelle marque",
+        "montre moi la voiture",
+        "je veux identifier une voiture",
+        "peux-tu reconnaître cette auto"
+      ],
+      "responses": [
+        "J'analyse l'image...",
+        "Laisse-moi identifier cette voiture",
+        "Je détecte les voitures dans l'image"
+      ]
+    },
+    {
+      "tag": "car_specs",
+      "patterns": [
+        "donne-moi les spécifications",
+        "caractéristiques techniques",
+        "fiche technique de",
+        "quelles sont les specs",
+        "puissance moteur",
+        "consommation de carburant",
+        "vitesse max",
+        "combien de chevaux",
+        "taille du réservoir",
+        "dimensions"
+      ],
+      "responses": [
+        "Voici les spécifications de {brand} {model}:",
+        "Les caractéristiques techniques:"
+      ]
+    },
+    {
+      "tag": "car_recommendation",
+      "patterns": [
+        "recommandes moi une voiture",
+        "quelle voiture me conseilles-tu",
+        "je cherche une voiture",
+        "meilleure voiture pour",
+        "voiture familiale",
+        "voiture économique",
+        "voiture sportive",
+        "quel modèle choisir",
+        "aide-moi à choisir"
+      ],
+      "responses": [
+        "Je te recommande ces voitures selon tes critères:",
+        "Voici des recommandations personnalisées:"
+      ]
+    },
+    {
+      "tag": "repair_diagnosis",
+      "patterns": [
+        "ma voiture a un problème",
+        "diagnostique ma panne",
+        "problème mécanique",
+        "voiture qui ne démarre pas",
+        "freins qui grincent",
+        "surchauffe moteur",
+        "bruit étrange",
+        "voyant qui s'allume",
+        "réparation nécessaire"
+      ],
+      "responses": [
+        "Décris-moi le problème pour le diagnostic:",
+        "Je peux t'aider à diagnostiquer:"
+      ]
+    },
+    {
+      "tag": "price_inquiry",
+      "patterns": [
+        "quel est le prix",
+        "combien coûte",
+        "prix de la",
+        "tarif",
+        "coût",
+        "budget",
+        "cher ou pas",
+        "est-ce abordable"
+      ],
+      "responses": [
+        "Le prix estimé est:",
+        "Voici la fourchette de prix:"
+      ]
+    },
+    {
+      "tag": "brand_comparison",
+      "patterns": [
+        "compare",
+        "différence entre",
+        "meilleur entre",
+        "quelle différence",
+        "comparaison",
+        "vs",
+        "contre",
+        "opposer"
+      ],
+      "responses": [
+        "Comparaison entre {brand1} et {brand2}:",
+        "Voici les différences principales:"
+      ]
+    },
+    {
+      "tag": "model_listing",
+      "patterns": [
+        "quels modèles existent",
+        "liste des modèles",
+        "modèles disponibles",
+        "tous les modèles",
+        "gamme complète",
+        "catalogue",
+        "quelles versions"
+      ],
+      "responses": [
+        "Voici les modèles disponibles pour {brand}:",
+        "La gamme comprend:"
+      ]
+    }
+  ]
+}

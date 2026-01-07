@@ -29,26 +29,38 @@ class PredictionPipeline:
             use_new_architecture: Use new ML pipeline architecture (default: True)
         """
         if use_new_architecture:
-            # Use new improved architecture
-            cache_config = ML_PIPELINE_CONFIG.get("cache", {})
-            perf_config = ML_PIPELINE_CONFIG.get("performance", {})
-            
-            self.orchestrator = MLPipelineOrchestrator(
-                cache_enabled=cache_config.get("enabled", True),
-                cache_max_size=cache_config.get("max_size", 1000),
-                cache_ttl=cache_config.get("ttl", 3600),
-                monitoring_enabled=perf_config.get("monitoring", True)
-            )
-            self.use_new_architecture = True
-            logger.info("PredictionPipeline initialized with new ML Pipeline architecture")
+            try:
+                # Use new improved architecture
+                cache_config = ML_PIPELINE_CONFIG.get("cache", {})
+                perf_config = ML_PIPELINE_CONFIG.get("performance", {})
+                
+                self.orchestrator = MLPipelineOrchestrator(
+                    cache_enabled=cache_config.get("enabled", True),
+                    cache_max_size=cache_config.get("max_size", 1000),
+                    cache_ttl=cache_config.get("ttl", 3600),
+                    monitoring_enabled=perf_config.get("monitoring", True)
+                )
+                self.use_new_architecture = True
+                logger.info("PredictionPipeline initialized with new ML Pipeline architecture")
+            except Exception as e:
+                logger.warning(f"Failed to initialize new architecture: {e}. Falling back to legacy architecture.")
+                # Fallback to legacy architecture
+                self._init_legacy_architecture()
         else:
-            # Fallback to old architecture for compatibility
-            from src.yolo_engine import YOLOEngine
-            from src.cnn_classifier import CNNClassifier
+            self._init_legacy_architecture()
+    
+    def _init_legacy_architecture(self):
+        """Initialize legacy architecture (fallback)"""
+        from src.yolo_engine import YOLOEngine
+        from src.cnn_classifier import CNNClassifier
+        try:
             self.yolo = YOLOEngine()
             self.cnn = CNNClassifier()
             self.use_new_architecture = False
             logger.info("PredictionPipeline initialized with legacy architecture")
+        except Exception as e:
+            logger.error(f"Failed to initialize legacy architecture: {e}")
+            raise
     
     def predict_image(self, image_path: Path) -> Dict:
         """

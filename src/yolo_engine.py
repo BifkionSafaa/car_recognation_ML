@@ -153,29 +153,87 @@ class YOLOEngine:
     
     def draw_detections(self, image: np.ndarray, detections: List[Dict]) -> np.ndarray:
         """
-        Draw detection boxes on image
+        Draw detection boxes on image with improved visualization
         
         Args:
             image: Input image as numpy array (RGB format)
-            detections: List of detection dictionaries
+            detections: List of detection dictionaries with classification info
         
         Returns:
-            Image with drawn bounding boxes
+            Image with drawn bounding boxes and labels
         """
         result_image = image.copy()
-        for det in detections:
+        
+        # Colors for different cars (BGR format for OpenCV)
+        colors = [
+            (255, 0, 0),      # Blue
+            (0, 255, 0),      # Green
+            (0, 165, 255),    # Orange
+            (255, 0, 255),    # Magenta
+            (255, 255, 0),    # Cyan
+            (128, 0, 128),    # Purple
+            (255, 192, 203),  # Pink
+            (0, 255, 255),    # Yellow
+        ]
+        
+        for idx, det in enumerate(detections):
             x1, y1, x2, y2 = det["box"]
-            confidence = det["confidence"]
+            yolo_confidence = det["confidence"]
             class_name = det.get("class", "vehicle")
             
-            # Draw bounding box (green for cars, blue for other vehicles)
-            color = (0, 255, 0) if class_name == "car" else (255, 165, 0)
-            cv2.rectangle(result_image, (x1, y1), (x2, y2), color, 2)
+            # Get classification info if available
+            classification = det.get("classification", {})
+            brand = classification.get("brand", "Unknown")
+            model = classification.get("model", "Unknown")
+            cnn_confidence = classification.get("confidence", 0.0)
             
-            # Draw label with class name and confidence
-            label = f"{class_name.title()} {confidence:.2f}"
-            cv2.putText(result_image, label, (x1, y1 - 10),
-                       cv2.FONT_HERSHEY_SIMPLEX, 0.7, color, 2)
+            # Choose color (cycle through colors for multiple cars)
+            color = colors[idx % len(colors)]
+            
+            # Draw bounding box with thicker line
+            cv2.rectangle(result_image, (x1, y1), (x2, y2), color, 3)
+            
+            # Prepare label text
+            car_number = idx + 1
+            
+            # Build label with classification info if available
+            if brand and brand != "Non disponible" and "Non disponible" not in brand and cnn_confidence > 0:
+                # Show brand, model, and CNN confidence
+                label = f"Voiture {car_number}: {brand} {model}"
+                confidence_text = f"{cnn_confidence:.0%}"
+            else:
+                # Fallback to YOLO detection info
+                label = f"Voiture {car_number}: {class_name.title()}"
+                confidence_text = f"{yolo_confidence:.0%}"
+            
+            # Calculate text size for background
+            font = cv2.FONT_HERSHEY_SIMPLEX
+            font_scale = 0.7
+            thickness = 2
+            (text_width, text_height), baseline = cv2.getTextSize(label, font, font_scale, thickness)
+            
+            # Draw semi-transparent background for label
+            label_y = max(y1 - 10, text_height + 10)
+            cv2.rectangle(result_image, 
+                         (x1, label_y - text_height - 5),
+                         (x1 + text_width + 10, label_y + baseline),
+                         color, -1)  # Filled rectangle
+            
+            # Draw label text
+            cv2.putText(result_image, label, (x1 + 5, label_y),
+                       font, font_scale, (255, 255, 255), thickness)
+            
+            # Draw confidence below the label
+            if confidence_text:
+                conf_y = label_y + text_height + 15
+                conf_label = f"Confiance: {confidence_text}"
+                (conf_width, conf_height), _ = cv2.getTextSize(conf_label, font, 0.6, 1)
+                cv2.rectangle(result_image,
+                             (x1, conf_y - conf_height - 5),
+                             (x1 + conf_width + 10, conf_y + baseline),
+                             color, -1)
+                cv2.putText(result_image, conf_label, (x1 + 5, conf_y),
+                           font, 0.6, (255, 255, 255), 1)
         
         return result_image
     

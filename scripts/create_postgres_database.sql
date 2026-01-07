@@ -7,6 +7,7 @@
 -- =============================================
 
 -- Suppression des tables si elles existent (pour réinitialisation)
+DROP TABLE IF EXISTS pdf_reports;
 DROP TABLE IF EXISTS detection_details;
 DROP TABLE IF EXISTS detections;
 DROP TABLE IF EXISTS chat_history;
@@ -254,6 +255,42 @@ CREATE INDEX idx_user_feedback_reference ON user_feedback(reference_type, refere
 CREATE INDEX idx_user_feedback_rating ON user_feedback(rating);
 
 -- =============================================
+-- TABLE: pdf_reports (Rapports PDF générés)
+-- =============================================
+CREATE TABLE pdf_reports (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    detection_id INTEGER REFERENCES detections(id) ON DELETE SET NULL,
+    
+    -- Informations du rapport
+    report_filename VARCHAR(255) NOT NULL,
+    report_path VARCHAR(500), -- Chemin du fichier PDF sur le serveur
+    file_size INTEGER, -- Taille en bytes
+    
+    -- Métadonnées
+    num_cars_detected INTEGER DEFAULT 0,
+    language VARCHAR(10) DEFAULT 'fr', -- 'fr' ou 'en'
+    
+    -- Contenu du rapport (pour recherche)
+    report_summary TEXT, -- Résumé du rapport
+    
+    -- Statut
+    is_active BOOLEAN DEFAULT TRUE,
+    
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    
+    -- Contraintes
+    CONSTRAINT fk_pdf_reports_user FOREIGN KEY (user_id) REFERENCES users(id),
+    CONSTRAINT fk_pdf_reports_detection FOREIGN KEY (detection_id) REFERENCES detections(id)
+);
+
+-- Index pour recherches
+CREATE INDEX idx_pdf_reports_user_id ON pdf_reports(user_id);
+CREATE INDEX idx_pdf_reports_detection_id ON pdf_reports(detection_id);
+CREATE INDEX idx_pdf_reports_created_at ON pdf_reports(created_at);
+CREATE INDEX idx_pdf_reports_is_active ON pdf_reports(is_active);
+
+-- =============================================
 -- DONNÉES DE RÉFÉRENCE (Marques et Modèles)
 -- =============================================
 
@@ -446,6 +483,8 @@ COMMENT ON COLUMN detection_details.brand_confidence IS 'Confiance de la classif
 -- =============================================
 -- FIN DU SCRIPT
 -- =============================================
+
+
 
 
 
