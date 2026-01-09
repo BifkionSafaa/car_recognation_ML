@@ -234,3 +234,11 @@ print("   Utilisez un SPLIT STRATIFIÉ pour garantir que chaque classe")
 print("   a le même pourcentage dans train et validation (justice)")
 
 
+
+
+
+
+
+
+
+

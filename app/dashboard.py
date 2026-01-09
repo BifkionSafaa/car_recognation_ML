@@ -152,16 +152,6 @@ def show_dashboard():
         st.warning("⚠️ Impossible de calculer les statistiques.")
         return
     
-    # Debug info (can be removed later)
-    with st.expander("🔍 Debug Info (à supprimer plus tard)"):
-        st.write(f"Nombre de détections: {len(detections)}")
-        st.write(f"Top brands dict: {analytics.get('top_brands', {})}")
-        st.write(f"Top models dict: {analytics.get('top_models', {})}")
-        st.write(f"Brand counts: {dict(analytics.get('brand_counts', Counter()).most_common(5))}")
-        st.write(f"Model counts: {dict(analytics.get('model_counts', Counter()).most_common(5))}")
-        if detections:
-            st.write(f"Exemple de détection: {detections[0]}")
-    
     # ========== SECTION 1: KEY METRICS (Compteurs) ==========
     st.markdown("### 📈 Métriques Principales")
     
@@ -350,10 +340,22 @@ def show_dashboard():
         tab1, tab2, tab3, tab4 = st.tabs(["💡 Insights", "📈 Prédictions", "🔍 Patterns", "📊 Visualisations"])
         
         with tab1:
-            st.markdown("#### 💡 Insights Automatiques")
+            # Header with refresh button
+            col_title, col_refresh = st.columns([3, 1])
+            with col_title:
+                st.markdown("#### 💡 Insights Automatiques")
+            with col_refresh:
+                if st.button("🔄 Rafraîchir", key="refresh_insights", use_container_width=True):
+                    # Force rerun to reload data and recalculate insights
+                    st.rerun()
+            
+            # Generate insights
             insights = insights_gen.generate_insights(detections)
             
             if insights:
+                # Show count of insights
+                st.caption(f"📊 {len(insights)} insight(s) généré(s)")
+                
                 for insight in insights:
                     priority_color = {
                         "high": "🔴",

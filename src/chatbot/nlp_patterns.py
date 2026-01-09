@@ -241,3 +241,153 @@ class NLPPatterns:
 
         return min(confidence, 1.0), matched_patterns
 
+
+        # English indicators
+        english_words = ["the", "is", "are", "a", "an", "and", "or", "but", "can", "i", 
+                        "have", "some", "information", "about", "on", "for", "with"]
+        english_count = sum(1 for word in english_words if word in text_lower)
+
+        # Check for French-specific characters
+        french_chars = ["é", "è", "ê", "à", "ç", "ù", "ô", "î", "û"]
+        has_french_chars = any(char in text for char in french_chars)
+        
+        # Check for French phrases
+        french_phrases = ["je peux", "je veux", "je suis", "sur", "quelques", "informations"]
+        has_french_phrases = any(phrase in text_lower for phrase in french_phrases)
+
+        if has_french_chars or has_french_phrases or french_count > english_count:
+            return "fr"
+        return "en"
+    
+    def match_patterns(self, text: str, intent: str, language: str = None) -> Tuple[float, List[str]]:
+        """
+        Match patterns for a specific intent
+
+        Args:
+            text: Input text
+            intent: Intent to check
+            language: Language code ("fr" or "en"), auto-detect if None
+
+        Returns:
+            Tuple of (confidence_score, matched_patterns)
+        """
+        if intent not in self.intent_patterns:
+            return 0.0, []
+
+        if language is None:
+            language = self.detect_language(text)
+
+        text_lower = text.lower().strip()
+        patterns = self.intent_patterns[intent].get(language, [])
+        
+        # Also check patterns from other language if no patterns found for detected language
+        if not patterns:
+            other_language = "en" if language == "fr" else "fr"
+            patterns = self.intent_patterns[intent].get(other_language, [])
+
+        total_confidence = 0.0
+        matched_patterns = []
+        max_weight = 0.0
+
+        for pattern, weight, is_regex in patterns:
+            if is_regex:
+                # Use re.search instead of re.findall for better matching
+                if re.search(pattern, text_lower, re.IGNORECASE):
+                    total_confidence += weight
+                    matched_patterns.append(pattern)
+                    max_weight = max(max_weight, weight)
+            else:
+                if pattern in text_lower:
+                    total_confidence += weight
+                    matched_patterns.append(pattern)
+                    max_weight = max(max_weight, weight)
+
+        # If we have matches, use the maximum weight (not average) for better confidence
+        # This ensures that a single strong match gives high confidence
+        if matched_patterns:
+            # Use max weight if we have a match, but also consider multiple matches
+            if len(matched_patterns) == 1:
+                confidence = max_weight  # Single match: use its weight directly
+            else:
+                # Multiple matches: use average but boost it
+                confidence = min(total_confidence / len(matched_patterns) * 1.2, 1.0)
+        else:
+            confidence = 0.0
+
+        return min(confidence, 1.0), matched_patterns
+
+
+        # English indicators
+        english_words = ["the", "is", "are", "a", "an", "and", "or", "but", "can", "i", 
+                        "have", "some", "information", "about", "on", "for", "with"]
+        english_count = sum(1 for word in english_words if word in text_lower)
+
+        # Check for French-specific characters
+        french_chars = ["é", "è", "ê", "à", "ç", "ù", "ô", "î", "û"]
+        has_french_chars = any(char in text for char in french_chars)
+        
+        # Check for French phrases
+        french_phrases = ["je peux", "je veux", "je suis", "sur", "quelques", "informations"]
+        has_french_phrases = any(phrase in text_lower for phrase in french_phrases)
+
+        if has_french_chars or has_french_phrases or french_count > english_count:
+            return "fr"
+        return "en"
+    
+    def match_patterns(self, text: str, intent: str, language: str = None) -> Tuple[float, List[str]]:
+        """
+        Match patterns for a specific intent
+
+        Args:
+            text: Input text
+            intent: Intent to check
+            language: Language code ("fr" or "en"), auto-detect if None
+
+        Returns:
+            Tuple of (confidence_score, matched_patterns)
+        """
+        if intent not in self.intent_patterns:
+            return 0.0, []
+
+        if language is None:
+            language = self.detect_language(text)
+
+        text_lower = text.lower().strip()
+        patterns = self.intent_patterns[intent].get(language, [])
+        
+        # Also check patterns from other language if no patterns found for detected language
+        if not patterns:
+            other_language = "en" if language == "fr" else "fr"
+            patterns = self.intent_patterns[intent].get(other_language, [])
+
+        total_confidence = 0.0
+        matched_patterns = []
+        max_weight = 0.0
+
+        for pattern, weight, is_regex in patterns:
+            if is_regex:
+                # Use re.search instead of re.findall for better matching
+                if re.search(pattern, text_lower, re.IGNORECASE):
+                    total_confidence += weight
+                    matched_patterns.append(pattern)
+                    max_weight = max(max_weight, weight)
+            else:
+                if pattern in text_lower:
+                    total_confidence += weight
+                    matched_patterns.append(pattern)
+                    max_weight = max(max_weight, weight)
+
+        # If we have matches, use the maximum weight (not average) for better confidence
+        # This ensures that a single strong match gives high confidence
+        if matched_patterns:
+            # Use max weight if we have a match, but also consider multiple matches
+            if len(matched_patterns) == 1:
+                confidence = max_weight  # Single match: use its weight directly
+            else:
+                # Multiple matches: use average but boost it
+                confidence = min(total_confidence / len(matched_patterns) * 1.2, 1.0)
+        else:
+            confidence = 0.0
+
+        return min(confidence, 1.0), matched_patterns
+

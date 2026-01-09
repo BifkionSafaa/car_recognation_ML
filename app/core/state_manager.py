@@ -212,12 +212,3 @@ class StateManager:
         if pipeline and hasattr(pipeline, 'get_performance_stats'):
             return pipeline.get_performance_stats()
         return {}
-
-
-
-
-
-
-
-
-

@@ -177,3 +177,4 @@ def show_reports():
             avg_cars = total_cars / total_reports if total_reports > 0 else 0
             st.metric("📊 Moyenne", f"{avg_cars:.1f} voitures/rapport")
 
+

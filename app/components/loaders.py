@@ -53,3 +53,9 @@ def render_loading_placeholder(message: str = "Chargement en cours..."):
 
 
 
+
+
+
+
+
+

@@ -281,3 +281,4 @@ class CarSpecsHandler(BaseIntentHandler):
                 "entities_used": {"brand": brand if brand else None, "model": model if model else None}
             }
 
+

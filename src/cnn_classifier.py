@@ -14,9 +14,18 @@ logger = setup_logger(__name__)
 try:
     import tensorflow as tf
     from tensorflow.keras.models import load_model
+    # ✅ CORRECTION: Import preprocess_input pour EfficientNetV2
+    try:
+        from tensorflow.keras.applications.efficientnet_v2 import preprocess_input as efficientnetv2_preprocess
+        EFFICIENTNETV2_AVAILABLE = True
+    except ImportError:
+        EFFICIENTNETV2_AVAILABLE = False
+        efficientnetv2_preprocess = None
     TENSORFLOW_AVAILABLE = True
 except ImportError:
     TENSORFLOW_AVAILABLE = False
+    EFFICIENTNETV2_AVAILABLE = False
+    efficientnetv2_preprocess = None
     logger.warning("TensorFlow not installed. CNN classification will be disabled.")
 
 # Try to import scipy for loading metadata
@@ -73,8 +82,17 @@ class CNNClassifier:
         """Preprocess image for CNN"""
         # Resize to model input size
         image_resized = cv2.resize(image, self.input_size)
-        # Normalize to [0, 1]
-        image_normalized = image_resized.astype(np.float32) / 255.0
+        
+        # ✅ CORRECTION: Utiliser preprocess_input pour EfficientNetV2
+        # Vérifier si c'est EfficientNetV2 (basé sur le nom du fichier)
+        if EFFICIENTNETV2_AVAILABLE and efficientnetv2_preprocess and "efficientnetv2" in str(self.model_path).lower():
+            # EfficientNetV2 nécessite preprocess_input (normalisation spécifique)
+            image_rgb = cv2.cvtColor(image_resized, cv2.COLOR_BGR2RGB) if len(image_resized.shape) == 3 else image_resized
+            image_normalized = efficientnetv2_preprocess(image_rgb.astype(np.float32))
+        else:
+            # Ancien preprocessing pour ResNet (normalisation simple)
+            image_normalized = image_resized.astype(np.float32) / 255.0
+        
         # Add batch dimension
         return np.expand_dims(image_normalized, axis=0)
     
@@ -211,6 +229,10 @@ class CNNClassifier:
             parsed = parse_class_name(class_name)
             brand = parsed["brand"]
             model = parsed["model"]
+            year = parsed.get("year")  # Extract year explicitly
+            
+            # Debug: Verify year extraction
+            logger.info(f"🔍 YEAR EXTRACTION DEBUG: class_name='{class_name}' -> parsed year={year}, parsed dict={parsed}")
             
             # Get top-5 predictions
             top_5_indices = np.argsort(predictions)[-5:][::-1]
@@ -225,11 +247,15 @@ class CNNClassifier:
             result = {
                 "brand": brand,
                 "model": model,
+                "year": year,  # Use explicitly extracted year
                 "confidence": confidence,
                 "class_id": int(predicted_class_id),
                 "class_name": class_name,
                 "top_5": top_5
             }
+            
+            # Debug: Verify year in result
+            logger.info(f"🔍 RESULT DEBUG: result year={result.get('year')}, brand={result.get('brand')}, model={result.get('model')}")
             
             # Debug: log parsing result for troubleshooting (use INFO level so it's visible)
             logger.info(f"🔍 PARSING DEBUG: '{class_name}' -> brand='{brand}', model='{model}', year={parsed.get('year')}, year_idx={parsed.get('year_idx')}")
@@ -251,6 +277,7 @@ class CNNClassifier:
             return {
                 "brand": "Unknown",
                 "model": "Unknown",
+                "year": None,
                 "confidence": 0.0,
                 "class_id": -1,
                 "top_5": []

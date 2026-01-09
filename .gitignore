@@ -75,3 +75,5 @@ htmlcov/
 .DS_Store
 Thumbs.db
 \`\`\`
+
+notebooks/11_train_efficientnetv2.ipynb

@@ -148,4 +148,3 @@ class RecommendationHandler(BaseIntentHandler):
             "confidence": 0.7,
             "needs_clarification": True
         }
-

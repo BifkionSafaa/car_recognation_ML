@@ -24,7 +24,8 @@ for directory in [DATA_DIR, MODELS_DIR, LOGS_DIR, ASSETS_DIR]:
 
 # ML Configuration
 YOLO_MODEL_PATH = MODELS_DIR / "yolo_model.pt"
-CNN_MODEL_PATH = MODELS_DIR / "car_cnn.h5"
+# ✅ MODIFIÉ: Utiliser EfficientNetV2 (91.08%) au lieu de ResNet
+CNN_MODEL_PATH = MODELS_DIR / "car_cnn_efficientnetv2.h5"
 LABEL_ENCODER_PATH = MODELS_DIR / "label_encoder.pkl"
 
 # Dataset Configuration
@@ -68,7 +69,8 @@ YOLO_INPUT_SIZE = 640
 YOLO_DEVICE = "cpu"  # Change to 'cuda' for GPU
 
 # CNN Settings
-CNN_INPUT_SIZE = (224, 224)
+# ✅ MODIFIÉ: Le modèle sauvegardé (91.08%) a été entraîné avec (384, 384)
+CNN_INPUT_SIZE = (384, 384)  # Taille pour EfficientNetV2-Large (modèle sauvegardé)
 CNN_NUM_CLASSES = 196  # Stanford Cars dataset has 196 classes
 CNN_BATCH_SIZE = 32
 

@@ -166,18 +166,18 @@ def show_recommendations():
                                 st.markdown(f"### {medal} {match['brand']} {match['model']}")
                                 
                                 # Key specifications
-                                specs_cols = st.columns(4)
+                                specs_cols = st.columns(3)
                                 with specs_cols[0]:
                                     if match.get("price"):
-                                        st.metric("💰 Prix", f"{match['price']:.0f}€")
+                                        # Format price as integer without decimal points
+                                        price_int = int(match['price'])
+                                        st.metric("💰 Prix", f"{price_int}€")
                                 with specs_cols[1]:
                                     if match.get("mpg"):
                                         st.metric("⛽ MPG", f"{match['mpg']}")
                                 with specs_cols[2]:
                                     if match.get("horsepower"):
                                         st.metric("⚡ Puissance", f"{match['horsepower']} CV")
-                                with specs_cols[3]:
-                                    st.metric("⭐ Score", f"{match['score']:.0%}")
                                 
                                 # Additional details
                                 details = []
@@ -208,12 +208,17 @@ def show_recommendations():
                     # Prepare data for table
                     table_data = []
                     for i, match in enumerate(matches, 1):
+                        # Format price as integer without decimal points
+                        price_display = "N/A"
+                        if match.get("price"):
+                            price_int = int(match['price'])
+                            price_display = f"{price_int}"
+                        
                         table_data.append({
                             "Rang": i,
                             "Marque": match["brand"],
                             "Modèle": match["model"],
-                            "Score": f"{match['score']:.0%}",
-                            "Prix (€)": f"{match.get('price', 'N/A'):.0f}" if match.get("price") else "N/A",
+                            "Prix (€)": price_display,
                             "MPG": match.get("mpg", "N/A"),
                             "Puissance (CV)": match.get("horsepower", "N/A"),
                             "Catégorie": match.get("category", "N/A"),
@@ -227,28 +232,24 @@ def show_recommendations():
                 st.markdown("---")
                 st.markdown("### 📊 Statistiques des résultats")
                 
-                stat_cols = st.columns(4)
+                stat_cols = st.columns(3)
                 with stat_cols[0]:
-                    if matches:
-                        avg_score = sum(m["score"] for m in matches) / len(matches)
-                        st.metric("Score moyen", f"{avg_score:.0%}")
-                    else:
-                        st.metric("Score moyen", "N/A")
-                with stat_cols[1]:
                     prices = [m.get("price") for m in matches if m.get("price")]
                     if prices:
                         avg_price = sum(prices) / len(prices)
-                        st.metric("Prix moyen", f"{avg_price:.0f}€")
+                        # Format as integer without decimal points
+                        avg_price_int = int(avg_price)
+                        st.metric("Prix moyen", f"{avg_price_int}€")
                     else:
                         st.metric("Prix moyen", "N/A")
-                with stat_cols[2]:
+                with stat_cols[1]:
                     mpgs = [m.get("mpg") for m in matches if m.get("mpg")]
                     if mpgs:
                         avg_mpg = sum(mpgs) / len(mpgs)
                         st.metric("MPG moyen", f"{avg_mpg:.1f}")
                     else:
                         st.metric("MPG moyen", "N/A")
-                with stat_cols[3]:
+                with stat_cols[2]:
                     st.metric("Nombre de résultats", len(matches))
             else:
                 st.warning("⚠️ Aucune voiture trouvée correspondant à vos critères. Essayez d'élargir vos critères de recherche.")
@@ -273,10 +274,11 @@ def show_recommendations():
         6. **Type de carburant** : Le type de carburant préféré
         7. **Cas d'usage** : Les situations d'utilisation (économique, familiale, sport, etc.)
         
-        **Le système calcule un score de pertinence pour chaque voiture** basé sur vos critères.
-        Les résultats sont triés par score décroissant (les meilleures correspondances en premier).
+        **Le système calcule la pertinence de chaque voiture** basé sur vos critères.
+        Les résultats sont triés par pertinence décroissante (les meilleures correspondances en premier).
         
         💡 **Astuce** : Vous pouvez aussi utiliser le chatbot pour des recommandations en langage naturel !
         """)
+
 
 

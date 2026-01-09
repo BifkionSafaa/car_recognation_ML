@@ -296,3 +296,11 @@ if test_has_labels:
     print(f"   - Si la différence est grande, le train et test ne sont pas équilibrés de la même façon")
 
 
+
+
+
+
+
+
+
+

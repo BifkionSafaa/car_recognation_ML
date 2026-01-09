@@ -306,3 +306,207 @@ class DatabaseManager:
         except Exception as e:
             logger.error(f"Error retrieving PDF report: {e}")
             return None
+
+    def insert_pdf_report(self, detection_id: int, report_filename: str, 
+                         report_path: Optional[str] = None, file_size: Optional[int] = None,
+                         num_cars_detected: int = 0, language: str = "fr",
+                         report_summary: Optional[str] = None,
+                         user_id: Optional[int] = None) -> int:
+        """
+        Insert a PDF report record into PostgreSQL
+        
+        Returns:
+            Report ID if successful, -1 otherwise
+        """
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor()
+            
+            cursor.execute('''
+                INSERT INTO pdf_reports 
+                (user_id, detection_id, report_filename, report_path, file_size,
+                 num_cars_detected, language, report_summary)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                RETURNING id
+            ''', (
+                user_id,
+                detection_id,
+                report_filename,
+                report_path,
+                file_size,
+                num_cars_detected,
+                language,
+                report_summary
+            ))
+            
+            report_id = cursor.fetchone()[0]
+            conn.commit()
+            conn.close()
+            return report_id
+        except Exception as e:
+            logger.error(f"Error inserting PDF report: {e}")
+            return -1
+    
+    def get_pdf_reports_by_user(self, user_id: Optional[int] = None, limit: int = 50) -> List[Dict]:
+        """
+        Get PDF reports for a user (or all if user_id is None)
+        
+        Returns:
+            List of report dictionaries
+        """
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor(cursor_factory=RealDictCursor)
+            
+            if user_id:
+                cursor.execute('''
+                    SELECT pr.*, d.original_filename, d.created_at as detection_date
+                    FROM pdf_reports pr
+                    LEFT JOIN detections d ON pr.detection_id = d.id
+                    WHERE pr.user_id = %s AND pr.is_active = TRUE
+                    ORDER BY pr.created_at DESC
+                    LIMIT %s
+                ''', (user_id, limit))
+            else:
+                cursor.execute('''
+                    SELECT pr.*, d.original_filename, d.created_at as detection_date
+                    FROM pdf_reports pr
+                    LEFT JOIN detections d ON pr.detection_id = d.id
+                    WHERE pr.is_active = TRUE
+                    ORDER BY pr.created_at DESC
+                    LIMIT %s
+                ''', (limit,))
+            
+            results = cursor.fetchall()
+            conn.close()
+            return [dict(row) for row in results]
+        except Exception as e:
+            logger.error(f"Error retrieving PDF reports: {e}")
+            return []
+    
+    def get_pdf_report_by_id(self, report_id: int) -> Optional[Dict]:
+        """
+        Get a specific PDF report by ID
+        
+        Returns:
+            Report dictionary or None if not found
+        """
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor(cursor_factory=RealDictCursor)
+            
+            cursor.execute('''
+                SELECT pr.*, d.original_filename, d.created_at as detection_date
+                FROM pdf_reports pr
+                LEFT JOIN detections d ON pr.detection_id = d.id
+                WHERE pr.id = %s AND pr.is_active = TRUE
+            ''', (report_id,))
+            
+            result = cursor.fetchone()
+            conn.close()
+            return dict(result) if result else None
+        except Exception as e:
+            logger.error(f"Error retrieving PDF report: {e}")
+            return None
+
+    def insert_pdf_report(self, detection_id: int, report_filename: str, 
+                         report_path: Optional[str] = None, file_size: Optional[int] = None,
+                         num_cars_detected: int = 0, language: str = "fr",
+                         report_summary: Optional[str] = None,
+                         user_id: Optional[int] = None) -> int:
+        """
+        Insert a PDF report record into PostgreSQL
+        
+        Returns:
+            Report ID if successful, -1 otherwise
+        """
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor()
+            
+            cursor.execute('''
+                INSERT INTO pdf_reports 
+                (user_id, detection_id, report_filename, report_path, file_size,
+                 num_cars_detected, language, report_summary)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                RETURNING id
+            ''', (
+                user_id,
+                detection_id,
+                report_filename,
+                report_path,
+                file_size,
+                num_cars_detected,
+                language,
+                report_summary
+            ))
+            
+            report_id = cursor.fetchone()[0]
+            conn.commit()
+            conn.close()
+            return report_id
+        except Exception as e:
+            logger.error(f"Error inserting PDF report: {e}")
+            return -1
+    
+    def get_pdf_reports_by_user(self, user_id: Optional[int] = None, limit: int = 50) -> List[Dict]:
+        """
+        Get PDF reports for a user (or all if user_id is None)
+        
+        Returns:
+            List of report dictionaries
+        """
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor(cursor_factory=RealDictCursor)
+            
+            if user_id:
+                cursor.execute('''
+                    SELECT pr.*, d.original_filename, d.created_at as detection_date
+                    FROM pdf_reports pr
+                    LEFT JOIN detections d ON pr.detection_id = d.id
+                    WHERE pr.user_id = %s AND pr.is_active = TRUE
+                    ORDER BY pr.created_at DESC
+                    LIMIT %s
+                ''', (user_id, limit))
+            else:
+                cursor.execute('''
+                    SELECT pr.*, d.original_filename, d.created_at as detection_date
+                    FROM pdf_reports pr
+                    LEFT JOIN detections d ON pr.detection_id = d.id
+                    WHERE pr.is_active = TRUE
+                    ORDER BY pr.created_at DESC
+                    LIMIT %s
+                ''', (limit,))
+            
+            results = cursor.fetchall()
+            conn.close()
+            return [dict(row) for row in results]
+        except Exception as e:
+            logger.error(f"Error retrieving PDF reports: {e}")
+            return []
+    
+    def get_pdf_report_by_id(self, report_id: int) -> Optional[Dict]:
+        """
+        Get a specific PDF report by ID
+        
+        Returns:
+            Report dictionary or None if not found
+        """
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor(cursor_factory=RealDictCursor)
+            
+            cursor.execute('''
+                SELECT pr.*, d.original_filename, d.created_at as detection_date
+                FROM pdf_reports pr
+                LEFT JOIN detections d ON pr.detection_id = d.id
+                WHERE pr.id = %s AND pr.is_active = TRUE
+            ''', (report_id,))
+            
+            result = cursor.fetchone()
+            conn.close()
+            return dict(result) if result else None
+        except Exception as e:
+            logger.error(f"Error retrieving PDF report: {e}")
+            return None

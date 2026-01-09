@@ -265,3 +265,9 @@ class PatternDetector:
 
 
 
+
+
+
+
+
+

@@ -194,4 +194,3 @@ class UnknownHandler(BaseIntentHandler):
                    "• 🎯 **Recommendations**: Tell me your criteria (budget, type, etc.)\n" \
                    "• 🖼️ **Image analysis**: Upload a car photo\n\n" \
                    "What interests you?"
-

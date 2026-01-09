@@ -62,10 +62,18 @@ class ClassificationEnricher:
         model = classification_result.get("model", "Unknown")
         confidence = classification_result.get("confidence", 0.0)
         class_name = classification_result.get("class_name", "")
+        year = classification_result.get("year")  # Preserve year
+        
+        # Debug: Log year before enrichment
+        logger.info(f"🔍 ENRICHMENT DEBUG: Input year={year}, class_name='{class_name}'")
         
         enriched = classification_result.copy()
         enriched["enrichment"] = {}
         enriched["suggestions"] = []
+        
+        # Ensure year is preserved
+        if year is not None:
+            enriched["year"] = year
         
         # Check if brand is in Stanford Cars dataset
         is_stanford_brand = brand in self.stanford_cars_brands or any(
@@ -168,6 +176,9 @@ class ClassificationEnricher:
             if specs:
                 enriched["enrichment"]["specs"] = specs
                 enriched["enrichment"]["has_specs"] = True
+        
+        # Debug: Log year after enrichment
+        logger.info(f"🔍 ENRICHMENT DEBUG: Output year={enriched.get('year')}, brand={enriched.get('brand')}, model={enriched.get('model')}")
         
         return enriched
     

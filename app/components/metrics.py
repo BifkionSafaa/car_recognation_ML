@@ -96,3 +96,9 @@ def render_simple_metric(label: str, value: str | int | float, col=None):
 
 
 
+
+
+
+
+
+

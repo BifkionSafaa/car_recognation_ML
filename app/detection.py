@@ -67,15 +67,28 @@ def draw_beautiful_bbox(image, detections, classifications):
         classification = classifications[i] if i < len(classifications) else {}
         brand = classification.get("brand", "Car")
         model = classification.get("model", "")
+        year = classification.get("year", None)
+        class_name = classification.get("class_name", "")
         confidence = classification.get("confidence", 0) * 100
+        
+        # If year is not in classification, extract it from class_name
+        if not year and class_name:
+            from src.class_name_parser import parse_class_name
+            parsed = parse_class_name(class_name)
+            year = parsed.get("year")
         
         # Draw thin bounding box (width=1 or 2 for visibility)
         draw.rectangle([x1, y1, x2, y2], outline=color, width=2)
         
-        # Simple label text
+        # Simple label text with brand, model, year, and confidence
         label_text = f"{brand}"
         if model:
             label_text += f" {model}"
+        if year:
+            # Convert year to string if it's not already
+            year_str = str(year) if year else None
+            if year_str:
+                label_text += f" {year_str}"
         if confidence > 0:
             label_text += f" {confidence:.0f}%"
         
@@ -120,46 +133,132 @@ def draw_beautiful_bbox(image, detections, classifications):
     return np.array(pil_image)
 
 def show_detection():
-    """Display modern detection page"""
+    """Display modern and fun detection page"""
     
-    # Modern header - Using explicit CSS to ensure visibility
+    # Modern animated header with fun effects
     st.markdown("""
     <style>
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes shine {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+        
         .detection-header {
             text-align: center !important;
-            padding: 30px 20px !important;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
-            border-radius: 15px !important;
+            padding: 40px 20px !important;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%) !important;
+            background-size: 200% 200% !important;
+            animation: gradient 8s ease infinite !important;
+            border-radius: 20px !important;
             margin-bottom: 30px !important;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2) !important;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4), 0 0 60px rgba(118, 75, 162, 0.2) !important;
+            position: relative !important;
+            overflow: hidden !important;
+        }
+        .detection-header::before {
+            content: '' !important;
+            position: absolute !important;
+            top: -50% !important;
+            left: -50% !important;
+            width: 200% !important;
+            height: 200% !important;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent) !important;
+            animation: shine 3s infinite !important;
         }
         .detection-header h1 {
             color: #FFFFFF !important;
-            font-size: 2.8rem !important;
+            font-size: 3rem !important;
             margin: 0 !important;
-            font-weight: 700 !important;
-            text-shadow: 0 2px 8px rgba(0,0,0,0.5), 0 0 20px rgba(255,255,255,0.3) !important;
+            font-weight: 800 !important;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.3), 0 0 30px rgba(255,255,255,0.5) !important;
             display: block !important;
             visibility: visible !important;
             opacity: 1 !important;
-            -webkit-text-stroke: 0.5px rgba(255,255,255,0.8) !important;
-            text-stroke: 0.5px rgba(255,255,255,0.8) !important;
+            animation: float 3s ease-in-out infinite !important;
+            position: relative !important;
+            z-index: 1 !important;
         }
         .detection-header p {
-            color: #FFFFFF !important;
-            font-size: 1.2rem !important;
+            color: rgba(255,255,255,0.95) !important;
+            font-size: 1.3rem !important;
             margin-top: 15px !important;
             margin-bottom: 0 !important;
-            text-shadow: 0 1px 4px rgba(0,0,0,0.4), 0 0 10px rgba(255,255,255,0.2) !important;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.3) !important;
             display: block !important;
             visibility: visible !important;
             opacity: 1 !important;
             font-weight: 500 !important;
+            position: relative !important;
+            z-index: 1 !important;
+        }
+        .upload-area {
+            border: 3px dashed #667eea !important;
+            border-radius: 20px !important;
+            padding: 40px !important;
+            text-align: center !important;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%) !important;
+            transition: all 0.3s ease !important;
+            margin: 20px 0 !important;
+        }
+        .upload-area:hover {
+            border-color: #764ba2 !important;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%) !important;
+            transform: translateY(-5px) !important;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.2) !important;
+        }
+        .result-card {
+            background: white !important;
+            border-radius: 20px !important;
+            padding: 25px !important;
+            margin: 15px 0 !important;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1) !important;
+            transition: all 0.3s ease !important;
+            border-left: 5px solid #667eea !important;
+        }
+        .result-card:hover {
+            transform: translateY(-5px) !important;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15) !important;
+        }
+        .car-badge {
+            display: inline-block !important;
+            padding: 8px 16px !important;
+            background: linear-gradient(135deg, #667eea, #764ba2) !important;
+            color: white !important;
+            border-radius: 20px !important;
+            font-weight: 600 !important;
+            margin: 5px !important;
+            animation: pulse 2s ease-in-out infinite !important;
+        }
+        .stat-box {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%) !important;
+            border-radius: 15px !important;
+            padding: 20px !important;
+            text-align: center !important;
+            border: 2px solid transparent !important;
+            transition: all 0.3s ease !important;
+        }
+        .stat-box:hover {
+            border-color: #667eea !important;
+            transform: scale(1.05) !important;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2) !important;
         }
     </style>
     <div class="detection-header">
-        <h1>🔍 Détection de Voitures</h1>
-        <p>Identifiez les voitures en un instant avec l'intelligence artificielle</p>
+        <h1>🚗 Détection Intelligente de Voitures</h1>
+        <p>✨ Identifiez les voitures en un instant avec l'IA ✨</p>
     </div>
     """, unsafe_allow_html=True)
     
@@ -282,13 +381,41 @@ def show_detection():
         
         return
     
-    # File uploader with modern styling
-    st.markdown("### 📤 Téléversez votre image")
-    uploaded_file = st.file_uploader(
-        "Glissez-déposez une image ou cliquez pour parcourir",
-        type=["jpg", "jpeg", "png", "bmp"],
-        help="Formats supportés : JPG, JPEG, PNG, BMP"
-    )
+    # Fun upload section
+    st.markdown("""
+    <div class="upload-area">
+        <h2 style='color: #667eea; margin-bottom: 10px;'>📸 Prêt à analyser ?</h2>
+        <p style='color: #6b7280; font-size: 1.1rem;'>Glissez votre image ici ou cliquez pour explorer</p>
+    </div>
+    """, unsafe_allow_html=True)
+    
+    # Upload section with refresh button
+    # Initialize upload counter to force widget reset
+    if "upload_counter" not in st.session_state:
+        st.session_state.upload_counter = 0
+    
+    col_upload, col_refresh = st.columns([3, 1])
+    with col_upload:
+        # Use dynamic key based on counter to force reset
+        upload_key = f"detection_file_uploader_{st.session_state.upload_counter}"
+        uploaded_file = st.file_uploader(
+            " ",
+            type=["jpg", "jpeg", "png", "bmp"],
+            help="📷 Formats supportés : JPG, JPEG, PNG, BMP",
+            label_visibility="collapsed",
+            key=upload_key
+        )
+    with col_refresh:
+        st.markdown("<br>", unsafe_allow_html=True)  # Align button with uploader
+        if st.button("🔄 Analyser une autre image", type="primary", use_container_width=True, key="refresh_top"):
+            # Increment counter to force widget reset with new key
+            st.session_state.upload_counter += 1
+            # Clear any old upload keys
+            keys_to_delete = [k for k in st.session_state.keys() if k.startswith("detection_file_uploader_")]
+            for key in keys_to_delete:
+                del st.session_state[key]
+            # Rerun to reset the page and show upload area again
+            st.rerun()
     
     if uploaded_file is not None:
         # Read and process image
@@ -296,9 +423,27 @@ def show_detection():
         image = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
         image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
         
-        # Show processing status
-        with st.spinner("🔍 Analyse en cours..."):
-            result = pipeline.predict_from_array(image_rgb)
+        # Fun processing status with progress
+        progress_bar = st.progress(0)
+        status_text = st.empty()
+        
+        status_text.markdown("""
+        <div style='text-align: center; padding: 20px; background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1)); 
+                    border-radius: 15px; margin: 20px 0;'>
+            <h3 style='color: #667eea; margin: 0;'>🔍 Analyse en cours...</h3>
+            <p style='color: #6b7280; margin: 10px 0 0 0;'>L'IA scanne votre image avec attention</p>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        # Simulate progress
+        for i in range(100):
+            progress_bar.progress(i + 1)
+            import time
+            time.sleep(0.01)
+        
+        result = pipeline.predict_from_array(image_rgb)
+        progress_bar.empty()
+        status_text.empty()
         
         if result.get("success"):
             num_cars = result.get("num_cars", 0)
@@ -308,105 +453,223 @@ def show_detection():
                 detections = result.get("detections", [])
                 classifications = [d.get("classification", {}) for d in detections]
                 
+                # Extract year from class_name if not in classification
+                from src.class_name_parser import parse_class_name
+                for i, classification in enumerate(classifications):
+                    class_name = classification.get("class_name", "")
+                    year = classification.get("year")
+                    
+                    # If year is not in classification, extract it from class_name
+                    if not year and class_name:
+                        parsed = parse_class_name(class_name)
+                        year = parsed.get("year")
+                        # Update classification with extracted year
+                        classifications[i]["year"] = year
+                    
+                    logger.info(f"🔍 DETECTION DEBUG Car {i+1}: class_name='{class_name}', year={year}, brand={classification.get('brand')}, model={classification.get('model')}")
+                
                 # Draw beautiful bounding boxes
                 result_image = draw_beautiful_bbox(image_rgb, detections, classifications)
                 
-                # Main display area
-                col1, col2 = st.columns([1.2, 1])
+                # Summary card as info banner at the top
+                emoji = "🚗" if num_cars == 1 else "🚗🚗" if num_cars == 2 else "🚗🚗🚗"
+                st.markdown(f"""
+                <div style='background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%); 
+                            background-size: 200% 200%;
+                            animation: gradient 5s ease infinite;
+                            padding: 20px; border-radius: 15px; color: white; text-align: center; 
+                            margin-bottom: 20px; box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);'>
+                    <div style='display: flex; align-items: center; justify-content: center; gap: 15px;'>
+                        <div style='font-size: 2.5rem; animation: pulse 2s ease-in-out infinite;'>
+                            {emoji}
+                        </div>
+                        <div>
+                            <h2 style='color: white; margin: 0; font-size: 2rem; font-weight: 800; text-shadow: 0 2px 10px rgba(0,0,0,0.3);'>
+                                {num_cars} {'voiture détectée ! 🎉' if num_cars == 1 else 'voitures détectées ! 🎉'}
+                            </h2>
+                        </div>
+                    </div>
+                </div>
+                """, unsafe_allow_html=True)
                 
-                with col1:
-                    st.markdown("### 📷 Image Analysée")
+                # Image display
+                st.markdown("""
+                <div style='background: linear-gradient(135deg, #667eea, #764ba2); padding: 15px; border-radius: 15px; 
+                            margin-bottom: 15px; text-align: center;'>
+                    <h3 style='color: white; margin: 0; font-size: 1.5rem;'>📷 Image Analysée</h3>
+                </div>
+                """, unsafe_allow_html=True)
+                
+                # Use fixed width for single car, full width for multiple cars
+                if num_cars == 1:
+                    # Center the image with fixed width (600px)
+                    col_left, col_center, col_right = st.columns([1, 2, 1])
+                    with col_center:
+                        st.image(result_image, width=600)
+                else:
+                    # Multiple cars: use full width
                     st.image(result_image, use_container_width=True)
                 
-                with col2:
-                    st.markdown("### 📊 Résultats")
-                    
-                    # Summary card
-                    st.markdown(f"""
-                    <div style='background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
-                                padding: 25px; border-radius: 15px; color: white; text-align: center; margin-bottom: 20px;'>
-                        <h2 style='color: white; margin: 0; font-size: 2.5rem;'>{num_cars}</h2>
-                        <p style='color: rgba(255,255,255,0.9); margin: 5px 0 0 0; font-size: 1.1rem;'>
-                            {'voiture détectée' if num_cars == 1 else 'voitures détectées'}
-                        </p>
-                    </div>
-                    """, unsafe_allow_html=True)
-                    
-                    # Display each car's information
-                    for i, detection in enumerate(detections):
-                        classification = detection.get("classification", {})
-                        brand = classification.get("brand", "Inconnu")
-                        model = classification.get("model", "")
-                        confidence = classification.get("confidence", 0) * 100
-                        yolo_confidence = detection.get("confidence", 0) * 100
-                        top_5 = classification.get("top_5", [])
+                st.markdown("---")
+                
+                st.markdown("### 📊 Détails des Voitures Détectées")
+                
+                # Display cars horizontally
+                # Create columns based on number of cars (max 3 per row for better readability)
+                num_cars_display = len(detections)
+                cols_per_row = min(3, num_cars_display)
+                
+                # For single car, center the details with fixed width
+                if num_cars == 1:
+                    col_left, col_center, col_right = st.columns([1, 2, 1])
+                    details_container = col_center
+                else:
+                    details_container = st.container()
+                
+                with details_container:
+                    # Display each car's information in horizontal layout
+                    for row_start in range(0, num_cars_display, cols_per_row):
+                        row_cars = detections[row_start:row_start + cols_per_row]
+                        cols = st.columns(len(row_cars))
                         
-                        # Car card
-                        colors = ["#667eea", "#48bb78", "#ed8936", "#9f7aea", "#38b2ac", "#f56565"]
-                        car_color = colors[i % len(colors)]
-                        
-                        st.markdown(f"""
-                        <div style='background: white; border-left: 5px solid {car_color}; 
-                                    padding: 20px; border-radius: 10px; margin: 15px 0; 
-                                    box-shadow: 0 2px 10px rgba(0,0,0,0.1);'>
-                            <h3 style='color: {car_color}; margin: 0 0 15px 0; font-size: 1.3rem;'>
-                                🚗 Voiture {i + 1}
-                            </h3>
-                        </div>
-                        """, unsafe_allow_html=True)
-                        
-                        # Main info
-                        col_brand, col_model = st.columns(2)
-                        with col_brand:
-                            st.metric("🏷️ Marque", brand)
-                        with col_model:
-                            st.metric("🚙 Modèle", model if model else "—")
-                        
-                        # Confidence metrics
-                        col_cnn, col_yolo = st.columns(2)
-                        with col_cnn:
-                            if confidence > 0:
-                                st.metric("📊 Confiance", f"{confidence:.1f}%")
-                                st.progress(confidence / 100)
-                            else:
-                                st.metric("📊 Confiance", "—")
-                        with col_yolo:
-                            st.metric("🎯 Détection", f"{yolo_confidence:.0f}%")
-                            st.progress(yolo_confidence / 100)
-                        
-                        # Top 5 predictions (collapsible)
-                        if top_5 and len(top_5) > 0:
-                            with st.expander("🔝 Top 5 Prédictions", expanded=False):
-                                for rank, pred in enumerate(top_5[:5], 1):
-                                    pred_name = pred.get("class_name", "")
-                                    pred_conf = pred.get("confidence", 0) * 100
-                                    
-                                    # Parse class name
-                                    try:
-                                        from src.class_name_parser import parse_class_name
-                                        parsed = parse_class_name(pred_name)
-                                        pred_brand = parsed.get("brand", "")
-                                        pred_model = parsed.get("model", "")
-                                    except:
-                                        pred_brand = pred_name.split()[0] if pred_name else ""
-                                        pred_model = " ".join(pred_name.split()[1:]) if len(pred_name.split()) > 1 else ""
-                                    
-                                    badge = "🥇" if rank == 1 else "🥈" if rank == 2 else "🥉" if rank == 3 else f"{rank}."
-                                    
+                        for col_idx, (col, detection) in enumerate(zip(cols, row_cars)):
+                            i = row_start + col_idx
+                            classification = detection.get("classification", {})
+                            brand = classification.get("brand", "Inconnu")
+                            model = classification.get("model", "")
+                            year = classification.get("year", None)
+                            
+                            # If year is not in classification, extract it from class_name
+                            if not year:
+                                class_name = classification.get("class_name", "")
+                                if class_name:
+                                    from src.class_name_parser import parse_class_name
+                                    parsed = parse_class_name(class_name)
+                                    year = parsed.get("year")
+                            confidence = classification.get("confidence", 0) * 100
+                            yolo_confidence = detection.get("confidence", 0) * 100
+                            top_5 = classification.get("top_5", [])
+                            
+                            # Fun animated car card
+                            colors = ["#667eea", "#48bb78", "#ed8936", "#9f7aea", "#38b2ac", "#f56565"]
+                            car_emojis = ["🚗", "🚙", "🚕", "🚐", "🚚", "🏎️"]
+                            car_color = colors[i % len(colors)]
+                            car_emoji = car_emojis[i % len(car_emojis)]
+                            
+                            with col:
+                                # Car header card
+                                st.markdown(f"""
+                                <div class="result-card" style='border-left-color: {car_color}; margin-bottom: 20px;'>
+                                    <div style='display: flex; align-items: center;'>
+                                        <span style='font-size: 2.5rem; margin-right: 15px; animation: float 3s ease-in-out infinite;'>
+                                            {car_emoji}
+                                        </span>
+                                        <h3 style='color: {car_color}; margin: 0; font-size: 1.5rem; font-weight: 700;'>
+                                            Voiture {i + 1}
+                                        </h3>
+                                    </div>
+                                </div>
+                                """, unsafe_allow_html=True)
+                                
+                                # Brand, Model, and Year in 3 columns
+                                col_brand, col_model, col_year = st.columns(3)
+                                with col_brand:
                                     st.markdown(f"""
-                                    <div style='padding: 10px; margin: 5px 0; background: #f8f9fa; border-radius: 8px;'>
-                                        <strong>{badge} {pred_brand} {pred_model}</strong>
-                                        <div style='float: right; color: #667eea; font-weight: bold;'>{pred_conf:.1f}%</div>
+                                    <div class="stat-box" style='margin-bottom: 15px;'>
+                                        <div style='font-size: 1.5rem; margin-bottom: 8px;'>🏷️</div>
+                                        <div style='font-size: 0.9rem; color: #6b7280; margin-bottom: 5px;'>Marque</div>
+                                        <div style='font-size: 1.3rem; font-weight: 700; color: {car_color};'>{brand}</div>
                                     </div>
                                     """, unsafe_allow_html=True)
-                        
-                        st.markdown("---")
+                                
+                                with col_model:
+                                    st.markdown(f"""
+                                    <div class="stat-box" style='margin-bottom: 15px;'>
+                                        <div style='font-size: 1.5rem; margin-bottom: 8px;'>🚙</div>
+                                        <div style='font-size: 0.9rem; color: #6b7280; margin-bottom: 5px;'>Modèle</div>
+                                        <div style='font-size: 1.3rem; font-weight: 700; color: {car_color};'>{model if model else "—"}</div>
+                                    </div>
+                                    """, unsafe_allow_html=True)
+                                
+                                with col_year:
+                                    # Convert year to string for display
+                                    year_display = str(year) if year else "—"
+                                    st.markdown(f"""
+                                    <div class="stat-box" style='margin-bottom: 15px;'>
+                                        <div style='font-size: 1.5rem; margin-bottom: 8px;'>📅</div>
+                                        <div style='font-size: 0.9rem; color: #6b7280; margin-bottom: 5px;'>Année</div>
+                                        <div style='font-size: 1.3rem; font-weight: 700; color: {car_color};'>{year_display}</div>
+                                    </div>
+                                    """, unsafe_allow_html=True)
+                                
+                                # Confidence metrics side by side
+                                col_cnn, col_yolo = st.columns(2)
+                                with col_cnn:
+                                    if confidence > 0:
+                                        st.markdown(f"""
+                                        <div style='background: #f8f9fa; padding: 12px; border-radius: 10px; margin-bottom: 10px;'>
+                                            <div style='display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;'>
+                                                <span style='font-weight: 600; color: #374151; font-size: 0.9rem;'>📊 CNN</span>
+                                                <span style='font-weight: 700; color: {car_color}; font-size: 1.1rem;'>{confidence:.1f}%</span>
+                                            </div>
+                                        </div>
+                                        """, unsafe_allow_html=True)
+                                        st.progress(confidence / 100)
+                                    else:
+                                        st.markdown("""
+                                        <div style='background: #f8f9fa; padding: 12px; border-radius: 10px; margin-bottom: 10px; text-align: center;'>
+                                            <span style='color: #9ca3af; font-size: 0.9rem;'>📊 CNN N/A</span>
+                                        </div>
+                                        """, unsafe_allow_html=True)
+                                
+                                with col_yolo:
+                                    st.markdown(f"""
+                                    <div style='background: #f8f9fa; padding: 12px; border-radius: 10px; margin-bottom: 10px;'>
+                                        <div style='display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;'>
+                                            <span style='font-weight: 600; color: #374151; font-size: 0.9rem;'>🎯 YOLO</span>
+                                            <span style='font-weight: 700; color: {car_color}; font-size: 1.1rem;'>{yolo_confidence:.0f}%</span>
+                                        </div>
+                                    </div>
+                                    """, unsafe_allow_html=True)
+                                    st.progress(yolo_confidence / 100)
+                                
+                                # Top 5 predictions (collapsible)
+                                if top_5 and len(top_5) > 0:
+                                    with st.expander("🔝 Top 5 Prédictions", expanded=False):
+                                        for rank, pred in enumerate(top_5[:5], 1):
+                                            pred_name = pred.get("class_name", "")
+                                            pred_conf = pred.get("confidence", 0) * 100
+                                            
+                                            # Parse class name
+                                            try:
+                                                from src.class_name_parser import parse_class_name
+                                                parsed = parse_class_name(pred_name)
+                                                pred_brand = parsed.get("brand", "")
+                                                pred_model = parsed.get("model", "")
+                                            except:
+                                                pred_brand = pred_name.split()[0] if pred_name else ""
+                                                pred_model = " ".join(pred_name.split()[1:]) if len(pred_name.split()) > 1 else ""
+                                            
+                                            badge = "🥇" if rank == 1 else "🥈" if rank == 2 else "🥉" if rank == 3 else f"{rank}."
+                                            
+                                            st.markdown(f"""
+                                            <div style='padding: 10px; margin: 5px 0; background: #f8f9fa; border-radius: 8px;'>
+                                                <strong>{badge} {pred_brand} {pred_model}</strong>
+                                                <div style='float: right; color: #667eea; font-weight: bold;'>{pred_conf:.1f}%</div>
+                                            </div>
+                                            """, unsafe_allow_html=True)
                     
-                    # PDF Export button
-                    st.markdown("### 📄 Export PDF")
-                    col_pdf1, col_pdf2 = st.columns([2, 1])
-                    with col_pdf1:
-                        if st.button("📥 Générer le rapport PDF", type="primary", use_container_width=True):
+                    # Add spacing between rows
+                    if row_start + cols_per_row < num_cars_display:
+                        st.markdown("<br>", unsafe_allow_html=True)
+                
+                st.markdown("---")
+                
+                # PDF Export button
+                st.markdown("### 📄 Export PDF")
+                col_pdf1, col_pdf2 = st.columns([2, 1])
+                with col_pdf1:
+                    if st.button("📥 Générer le rapport PDF", type="primary", use_container_width=True):
                             try:
                                 from src.report_generator import PDFReportGenerator
                                 from pathlib import Path
@@ -523,70 +786,106 @@ def show_detection():
                                 with st.expander("📋 Détails de l'erreur", expanded=False):
                                     st.code(error_trace, language="python")
                                 logger.error(f"Erreur génération PDF: {e}\n{error_trace}")
+                
+                st.markdown("---")
+                
+                # Save to database (first car only)
+                if len(detections) > 0:
+                    first_detection = detections[0]
+                    first_classification = classifications[0]
+                    brand = first_classification.get("brand", "")
+                    model = first_classification.get("model", "")
+                    year = first_classification.get("year", None)
+                    class_name = first_classification.get("class_name", "")
+                    cnn_confidence = first_classification.get("confidence", 0)
                     
-                    st.markdown("---")
+                    # If year is not in classification, extract it from class_name
+                    if not year and class_name:
+                        from src.class_name_parser import parse_class_name
+                        parsed = parse_class_name(class_name)
+                        year = parsed.get("year")
                     
-                    # Save to database (first car only)
-                    if len(detections) > 0:
-                        first_detection = detections[0]
-                        first_classification = classifications[0]
-                        brand = first_classification.get("brand", "")
-                        model = first_classification.get("model", "")
-                        cnn_confidence = first_classification.get("confidence", 0)
-                        
-                        if brand and brand != "Non disponible" and db_manager:
-                            try:
-                                image_shape = result.get("image_shape", ())
-                                image_height = image_shape[0] if len(image_shape) > 0 else None
-                                image_width = image_shape[1] if len(image_shape) > 1 else None
-                                processing_time = result.get("processing_time", None)
-                                image_size = uploaded_file.size if hasattr(uploaded_file, 'size') else None
-                                
-                                detection_id = db_manager.insert_detection(
-                                    uploaded_file.name,
-                                    brand,
-                                    model,
-                                    float(cnn_confidence),
-                                    user_id=None,
-                                    processing_time=processing_time,
-                                    image_width=image_width,
-                                    image_height=image_height,
-                                    image_size=image_size,
-                                    processed_filename=uploaded_file.name
-                                )
-                                
-                                if detection_id > 0:
-                                    bbox = first_detection.get("box", None)
-                                    if bbox:
-                                        top_5_data = None
-                                        if top_5:
-                                            top_5_data = {
-                                                "top_5": [
-                                                    {
-                                                        "class_id": p.get("class_id"),
-                                                        "class_name": p.get("class_name"),
-                                                        "confidence": p.get("confidence")
-                                                    }
-                                                    for p in top_5
-                                                ]
-                                            }
-                                        
-                                        db_manager.insert_detection_detail(
-                                            detection_id=detection_id,
-                                            bbox=bbox,
-                                            bbox_confidence=first_detection.get("confidence", 0),
-                                            predicted_brand=brand,
-                                            predicted_model=model,
-                                            brand_confidence=float(cnn_confidence),
-                                            model_confidence=float(cnn_confidence),
-                                            all_predictions=top_5_data
-                                        )
-                                
-                                logger.info(f"Détection enregistrée: {brand} {model}")
-                            except Exception as e:
-                                logger.error(f"Erreur enregistrement DB: {e}")
+                    # Debug: Log classification data
+                    logger.info(f"🔍 CLASSIFICATION DATA: brand={brand}, model={model}, year={year}, class_name={class_name}")
+                    
+                    if brand and brand != "Non disponible" and db_manager:
+                        try:
+                            image_shape = result.get("image_shape", ())
+                            image_height = image_shape[0] if len(image_shape) > 0 else None
+                            image_width = image_shape[1] if len(image_shape) > 1 else None
+                            processing_time = result.get("processing_time", None)
+                            image_size = uploaded_file.size if hasattr(uploaded_file, 'size') else None
+                            
+                            detection_id = db_manager.insert_detection(
+                                uploaded_file.name,
+                                brand,
+                                model,
+                                float(cnn_confidence),
+                                user_id=None,
+                                processing_time=processing_time,
+                                image_width=image_width,
+                                image_height=image_height,
+                                image_size=image_size,
+                                processed_filename=uploaded_file.name
+                            )
+                            
+                            if detection_id > 0:
+                                bbox = first_detection.get("box", None)
+                                if bbox:
+                                    top_5_data = None
+                                    if top_5:
+                                        top_5_data = {
+                                            "top_5": [
+                                                {
+                                                    "class_id": p.get("class_id"),
+                                                    "class_name": p.get("class_name"),
+                                                    "confidence": p.get("confidence")
+                                                }
+                                                for p in top_5
+                                            ]
+                                        }
+                                    
+                                    db_manager.insert_detection_detail(
+                                        detection_id=detection_id,
+                                        bbox=bbox,
+                                        bbox_confidence=first_detection.get("confidence", 0),
+                                        predicted_brand=brand,
+                                        predicted_model=model,
+                                        brand_confidence=float(cnn_confidence),
+                                        model_confidence=float(cnn_confidence),
+                                        all_predictions=top_5_data
+                                    )
+                            
+                            # Include year in log if available
+                            car_name = f"{brand} {model}"
+                            if year:
+                                car_name += f" {year}"
+                            logger.info(f"Détection enregistrée: {car_name}")
+                        except Exception as e:
+                            logger.error(f"Erreur enregistrement DB: {e}")
             else:
-                st.warning("🚫 Aucune voiture détectée dans l'image. Essayez avec une autre image.")
+                st.markdown("""
+                <div style='background: linear-gradient(135deg, #fef3c7, #fde68a); padding: 30px; border-radius: 20px; 
+                            text-align: center; border: 3px solid #f59e0b; margin: 20px 0;'>
+                    <div style='font-size: 4rem; margin-bottom: 15px;'>🔍</div>
+                    <h3 style='color: #92400e; margin: 0 0 10px 0; font-size: 1.8rem;'>Aucune voiture détectée</h3>
+                    <p style='color: #78350f; font-size: 1.1rem; margin: 0;'>
+                        Essayez avec une autre image contenant des voitures ! 🚗
+                    </p>
+                </div>
+                """, unsafe_allow_html=True)
         else:
             error_msg = result.get("error", "Erreur inconnue")
-            st.error(f"❌ Erreur lors de l'analyse: {error_msg}")
+            st.markdown(f"""
+            <div style='background: linear-gradient(135deg, #fee2e2, #fecaca); padding: 30px; border-radius: 20px; 
+                        text-align: center; border: 3px solid #ef4444; margin: 20px 0;'>
+                <div style='font-size: 4rem; margin-bottom: 15px;'>😔</div>
+                <h3 style='color: #991b1b; margin: 0 0 10px 0; font-size: 1.8rem;'>Oups ! Une erreur est survenue</h3>
+                <p style='color: #7f1d1d; font-size: 1.1rem; margin: 0;'>
+                    {error_msg}
+                </p>
+                <p style='color: #7f1d1d; font-size: 1rem; margin-top: 15px;'>
+                    Essayez avec une autre image ou contactez le support si le problème persiste.
+                </p>
+            </div>
+            """, unsafe_allow_html=True)

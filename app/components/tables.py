@@ -106,3 +106,9 @@ def render_simple_table(data: List[Dict], columns: Optional[List[str]] = None):
 
 
 
+
+
+
+
+
+

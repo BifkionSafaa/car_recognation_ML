@@ -488,3 +488,77 @@ COMMENT ON COLUMN detection_details.brand_confidence IS 'Confiance de la classif
 
 
 
+
+    NEW.updated_at = CURRENT_TIMESTAMP;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Application du trigger aux tables concernées
+DROP TRIGGER IF EXISTS update_users_updated_at ON users;
+CREATE TRIGGER update_users_updated_at BEFORE UPDATE ON users
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+DROP TRIGGER IF EXISTS update_user_feedback_updated_at ON user_feedback;
+CREATE TRIGGER update_user_feedback_updated_at BEFORE UPDATE ON user_feedback
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- =============================================
+-- COMMENTAIRES POUR LA DOCUMENTATION
+-- =============================================
+
+COMMENT ON TABLE detections IS 'Stocke les métadonnées des analyses d''images';
+COMMENT ON TABLE detection_details IS 'Détails des voitures détectées dans chaque analyse';
+COMMENT ON TABLE chat_history IS 'Historique complet des conversations avec le chatbot';
+COMMENT ON TABLE car_brands IS 'Référentiel des marques de voitures reconnues';
+COMMENT ON TABLE car_models IS 'Référentiel des modèles de voitures avec leurs générations';
+
+COMMENT ON COLUMN detections.processing_time IS 'Temps total de traitement en secondes';
+COMMENT ON COLUMN detection_details.bbox_confidence IS 'Confiance de la détection YOLO (0-1)';
+COMMENT ON COLUMN detection_details.brand_confidence IS 'Confiance de la classification marque (0-1)';
+
+-- =============================================
+-- FIN DU SCRIPT
+-- =============================================
+
+
+
+
+
+
+    NEW.updated_at = CURRENT_TIMESTAMP;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Application du trigger aux tables concernées
+DROP TRIGGER IF EXISTS update_users_updated_at ON users;
+CREATE TRIGGER update_users_updated_at BEFORE UPDATE ON users
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+DROP TRIGGER IF EXISTS update_user_feedback_updated_at ON user_feedback;
+CREATE TRIGGER update_user_feedback_updated_at BEFORE UPDATE ON user_feedback
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- =============================================
+-- COMMENTAIRES POUR LA DOCUMENTATION
+-- =============================================
+
+COMMENT ON TABLE detections IS 'Stocke les métadonnées des analyses d''images';
+COMMENT ON TABLE detection_details IS 'Détails des voitures détectées dans chaque analyse';
+COMMENT ON TABLE chat_history IS 'Historique complet des conversations avec le chatbot';
+COMMENT ON TABLE car_brands IS 'Référentiel des marques de voitures reconnues';
+COMMENT ON TABLE car_models IS 'Référentiel des modèles de voitures avec leurs générations';
+
+COMMENT ON COLUMN detections.processing_time IS 'Temps total de traitement en secondes';
+COMMENT ON COLUMN detection_details.bbox_confidence IS 'Confiance de la détection YOLO (0-1)';
+COMMENT ON COLUMN detection_details.brand_confidence IS 'Confiance de la classification marque (0-1)';
+
+-- =============================================
+-- FIN DU SCRIPT
+-- =============================================
+
+
+
+
+

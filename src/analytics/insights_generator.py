@@ -332,4 +332,3 @@ class InsightsGenerator:
             })
         
         return suggestions
-
