@@ -21,7 +21,7 @@ class TestDashboardPage:
         mock_st.tabs = Mock(return_value=[Mock(), Mock(), Mock()])
         
         # Vérifier que les fonctions peuvent être importées
-        from app.dashboard import show_dashboard
+        from app.user.dashboard import show_dashboard
         assert show_dashboard is not None
     
     def test_metrics_calculation(self):

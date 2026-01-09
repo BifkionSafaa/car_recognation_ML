@@ -24,7 +24,7 @@ class TestChatbotPage:
         mock_st.chat_input = Mock(return_value=None)
         
         # Vérifier que les fonctions peuvent être importées
-        from app.chatbot import show_chatbot
+        from app.user.chatbot import show_chatbot
         assert show_chatbot is not None
     
     def test_chatbot_message_formatting(self):

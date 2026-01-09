@@ -14,12 +14,22 @@ class StateManager:
     """
     
     @staticmethod
-    def init_defaults():
-        """Initialize default state values"""
+    def init_defaults(force: bool = False):
+        """
+        Initialize default state values
+        
+        Args:
+            force: If True, force reset to defaults (use with caution!)
+        """
         defaults = {
-            # Navigation
-            "page": "Home",
-            "previous_page": None,
+            # ✅ AUTH - Variables principales
+            "user_connected": False,
+            "current_user": None,
+            "is_admin": False,
+            
+            # ✅ NAVIGATION - SEULEMENT 2 variables
+            "user_page": "Home",          # Page courante utilisateur
+            "admin_page": "Adashboard",   # Page courante admin
             
             # Pipeline
             "pipeline": None,
@@ -55,77 +65,50 @@ class StateManager:
         }
         
         for key, value in defaults.items():
-            if key not in st.session_state:
+            if key not in st.session_state or force:
                 st.session_state[key] = value
     
     @staticmethod
     def get(key: str, default: Any = None) -> Any:
-        """
-        Get a state value
-        
-        Args:
-            key: State key
-            default: Default value if key doesn't exist
-        
-        Returns:
-            State value or default
-        """
-        StateManager.init_defaults()
+        """Get a state value WITHOUT resetting defaults"""
         return st.session_state.get(key, default)
     
     @staticmethod
     def set(key: str, value: Any) -> None:
-        """
-        Set a state value
-        
-        Args:
-            key: State key
-            value: Value to set
-        """
-        StateManager.init_defaults()
+        """Set a state value WITHOUT resetting defaults"""
         st.session_state[key] = value
     
     @staticmethod
     def update(key: str, value: Any) -> None:
         """Alias for set"""
-        StateManager.set(key, value)
+        st.session_state[key] = value
     
     @staticmethod
     def delete(key: str) -> None:
-        """
-        Delete a state value
-        
-        Args:
-            key: State key to delete
-        """
+        """Delete a state value"""
         if key in st.session_state:
             del st.session_state[key]
     
     @staticmethod
     def clear_all() -> None:
-        """Clear all state (except essential)"""
-        essential_keys = ["page", "pipeline_initialized"]
-        keys_to_delete = [k for k in st.session_state.keys() if k not in essential_keys]
+        """Clear all state (for logout)"""
+        keys_to_delete = list(st.session_state.keys())
         for key in keys_to_delete:
             del st.session_state[key]
     
     @staticmethod
     def get_pipeline():
         """Get or initialize the ML pipeline with robust error handling"""
-        # Check if pipeline already exists and is valid
         existing_pipeline = StateManager.get("pipeline")
         if existing_pipeline is not None:
             return existing_pipeline
         
-        # Check if initialization is in progress (to avoid multiple simultaneous initializations)
         if StateManager.get("pipeline_initializing", False):
             return None
         
-        # Check if initialization already failed (don't retry immediately)
         if StateManager.get("pipeline_init_failed", False):
             return None
         
-        # Mark as initializing
         StateManager.set("pipeline_initializing", True)
         
         try:
@@ -133,7 +116,6 @@ class StateManager:
             import logging
             logger = logging.getLogger(__name__)
             
-            # Try new architecture first
             try:
                 logger.info("Tentative d'initialisation du pipeline (nouvelle architecture)...")
                 pipeline = PredictionPipeline(use_new_architecture=True)
@@ -149,7 +131,6 @@ class StateManager:
                 logger.warning(f"⚠️ Nouvelle architecture échouée: {e}. Tentative avec legacy...")
                 logger.debug(f"Traceback: {error_trace}")
                 
-                # Try legacy architecture as fallback
                 try:
                     logger.info("Tentative d'initialisation du pipeline (legacy)...")
                     pipeline = PredictionPipeline(use_new_architecture=False)
@@ -170,7 +151,6 @@ class StateManager:
                     StateManager.set("pipeline_error_trace", error_trace2)
                     return None
         finally:
-            # Always clear the initializing flag
             StateManager.set("pipeline_initializing", False)
     
     @staticmethod
@@ -186,24 +166,17 @@ class StateManager:
                 import logging
                 logger = logging.getLogger(__name__)
                 logger.error(f"Failed to initialize DatabaseManager: {e}")
-                # Return None instead of raising to allow graceful degradation
                 return None
         return db_manager
     
     @staticmethod
-    def navigate_to(page: str) -> None:
-        """
-        Navigate to a page
-        
-        Args:
-            page: Page name to navigate to
-        """
-        current_page = StateManager.get("page")
-        if current_page != page:
-            StateManager.set("previous_page", current_page)
-            StateManager.set("page", page)
-            # Force rerun to update page
-            st.rerun()
+    def navigate_to(page: str):
+        """Navigate to a specific page based on user role"""
+        if StateManager.get("is_admin"):
+            StateManager.set("admin_page", page)
+        else:
+            StateManager.set("user_page", page)
+        st.rerun()
     
     @staticmethod
     def get_performance_stats() -> Dict:
@@ -212,3 +185,38 @@ class StateManager:
         if pipeline and hasattr(pipeline, 'get_performance_stats'):
             return pipeline.get_performance_stats()
         return {}
+    
+    # ============================================
+    # 🔐 Gestion de l'authentification
+    # ============================================
+
+    @staticmethod
+    def login(user: dict):
+        """✅ Connecte un utilisateur et met à jour l'état de session"""
+        StateManager.set("user_connected", True)
+        StateManager.set("current_user", user)
+        StateManager.set("is_admin", user.get("role") == "admin")
+        
+        # ✅ Définir la page de départ selon le rôle
+        if user.get("role") == "admin":
+            StateManager.set("admin_page", "Adashboard")
+        else:
+            StateManager.set("user_page", "Home")
+
+    @staticmethod
+    def logout():
+        """✅ Déconnecte l'utilisateur et réinitialise l'état"""
+        # Nettoyer toutes les données sensibles
+        StateManager.set("user_connected", False)
+        StateManager.set("current_user", None)
+        StateManager.set("is_admin", False)
+        
+        # Réinitialiser les pages
+        StateManager.set("user_page", "Home")
+        StateManager.set("admin_page", "Adashboard")
+        
+        # Optionnel : nettoyer les données utilisateur
+        StateManager.set("chat_history", [])
+        StateManager.set("detection_results", None)
+        StateManager.set("uploaded_files", [])
+>>>>>>> khawla

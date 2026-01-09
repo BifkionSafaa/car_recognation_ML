@@ -44,8 +44,8 @@ class TestNavigation:
         mock_st.radio = Mock(return_value="Home")
         
         # Vérifier que le module peut être importé
-        from app import app
-        assert app is not None
+        from app import main
+        assert main is not None
 
 
 if __name__ == "__main__":

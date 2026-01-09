@@ -138,26 +138,11 @@ body {
    SIDEBAR MODERNE - GLASSMORPHISM
    ============================================ */
 
-[data-testid="stSidebar"],
-section[data-testid="stSidebar"] {
-    /* Glassmorphism moderne */
-    background: rgba(255, 255, 255, 0.7) !important;
-    backdrop-filter: blur(20px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-    
-    /* Bordure subtile */
-    border-right: 1px solid var(--border-color) !important;
-    
-    /* Pas d'ombre */
-    box-shadow: none !important;
-    
-    /* Désactiver le scroll */
-    overflow-y: visible !important;
-    overflow-x: hidden !important;
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
-    height: auto !important;
-    max-height: 100vh !important;
+
+/*[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #7d7de4 0%, #0f0f23 100%);
+    border-right: 1px solid var(--border-color);
+
 }
 
 /* Masquer scrollbar */
@@ -191,10 +176,144 @@ section[data-testid="stSidebar"] .element-container {
     margin: 0 !important;
 }
 
-[data-testid="stSidebar"] .stButton,
-section[data-testid="stSidebar"] .stButton {
-    margin: 0 !important;
-    padding: 0 !important;
+/* ============================================
+   BUTTONS
+   ============================================ */
+/* Style principal du sidebar */
+    [data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+        width: 70px !important;
+        transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        border-right: 1px solid rgba(100, 116, 139, 0.2);
+    }
+    
+    [data-testid="stSidebar"]:hover {
+        width: 260px !important;
+    }
+    
+    /* Conteneur des items */
+    [data-testid="stSidebar"] > div > div {
+        padding: 0 !important;
+    }
+    
+    /* Logo en haut */
+    .sidebar-logo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px 16px;
+        margin-bottom: 20px;
+        border-bottom: 1px solid rgba(100, 116, 139, 0.2);
+        gap: 12px;
+    }
+    
+    .sidebar-logo-icon {
+        font-size: 32px;
+        color: #3b82f6;
+        display: flex;
+        align-items: center;
+    }
+    
+    .sidebar-logo-text {
+        font-weight: 700;
+        color: #ffffff;
+        font-size: 16px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        white-space: nowrap;
+    }
+    
+    [data-testid="stSidebar"]:hover .sidebar-logo-text {
+        opacity: 1;
+    }
+    
+    /* Items du menu */
+    .sidebar-item {
+        display: flex;
+        align-items: center;
+        padding: 16px 14px;
+        margin: 6px 8px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: #94a3b8;
+        text-decoration: none;
+        font-size: 14px;
+        border-left: 3px solid transparent;
+        background: transparent;
+    }
+    
+    .sidebar-item:hover {
+        background: rgba(59, 130, 246, 0.12);
+        color: #3b82f6;
+        border-left-color: #3b82f6;
+    }
+    
+    .sidebar-item.active {
+        background: rgba(59, 130, 246, 0.18);
+        color: #3b82f6;
+        border-left-color: #3b82f6;
+        font-weight: 600;
+    }
+    
+    .sidebar-icon {
+        min-width: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+    
+    .sidebar-label {
+        white-space: nowrap;
+        overflow: hidden;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        font-weight: 500;
+        margin-left: 12px;
+    }
+    
+    [data-testid="stSidebar"]:hover .sidebar-label {
+        opacity: 1;
+    }
+    
+    /* Séparateur */
+    .sidebar-divider {
+        height: 1px;
+        background: rgba(100, 116, 139, 0.2);
+        margin: 12px 8px;
+    }
+    
+    .sidebar-section-title {
+        padding: 12px 16px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-top: 8px;
+    }
+    
+    [data-testid="stSidebar"]:hover .sidebar-section-title {
+        opacity: 1;
+    }
+    
+
+.stButton > button {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: all 0.3s ease;
+    width: 100%;
+
 }
 
 [data-testid="stSidebar"] [data-testid="stVerticalBlock"],
@@ -218,11 +337,12 @@ section[data-testid="stSidebar"] .stAlert {
     border: 1px solid var(--border-color) !important;
 }
 
-[data-testid="stSidebar"] hr,
-section[data-testid="stSidebar"] hr {
-    margin: 8px 0 !important;
-    border-color: var(--border-color) !important;
-}
+
+button[kind="secondary"]:hover {
+    background: var(--hover-bg) !important;
+    border-color: var(--primary-color) !important;
+}*/
+
 
 /* ============================================
    BOUTONS MODERNES

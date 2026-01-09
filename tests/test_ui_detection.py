@@ -15,7 +15,7 @@ class TestDetectionPage:
     
     def test_draw_beautiful_bbox(self):
         """Test de la fonction de dessin des bounding boxes"""
-        from app.detection import draw_beautiful_bbox
+        from app.user.detection import draw_beautiful_bbox
         from PIL import Image
         
         # Créer une image de test
@@ -39,7 +39,7 @@ class TestDetectionPage:
     
     def test_draw_beautiful_bbox_empty_detections(self):
         """Test avec aucune détection"""
-        from app.detection import draw_beautiful_bbox
+        from app.user.detection import draw_beautiful_bbox
         import numpy as np
         
         test_image = np.random.randint(0, 255, (480, 640, 3), dtype=np.uint8)
@@ -64,7 +64,7 @@ class TestDetectionPage:
         mock_pipeline.return_value = mock_pipeline_instance
         
         # Importer et tester (sans exécuter)
-        from app.detection import draw_beautiful_bbox
+        from app.user.detection import draw_beautiful_bbox
         assert draw_beautiful_bbox is not None
     
     def test_image_validation(self):

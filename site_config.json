@@ -1,0 +1,44 @@
+{
+    "general": {
+        "site_name": "Car Recognition AI",
+        "default_language": "Français",
+        "contact_email": "contact@carrecognition.com",
+        "support_email": "support@carrecognition.com",
+        "timezone": "Europe/Paris"
+    },
+    "features": {
+        "enable_chatbot": true,
+        "enable_detection": true,
+        "enable_history": true,
+        "enable_registration": false,
+        "enable_email_verification": false,
+        "enable_two_factor": false,
+        "email_notifications": true,
+        "notify_new_user": true,
+        "notify_error": true,
+        "notify_detection": false,
+        "notify_chat": false
+    },
+    "limits": {
+        "max_detections_per_day": 50,
+        "max_chat_messages_per_day": 100,
+        "max_file_size_mb": 10,
+        "session_timeout_minutes": 60,
+        "max_users_total": 1,
+        "max_admins": 5
+    },
+    "security": {
+        "min_password_length": 8,
+        "require_special_chars": true,
+        "max_login_attempts": 2,
+        "lockout_duration_minutes": 30,
+        "enable_ip_whitelist": false,
+        "allowed_ips": [
+            "127.0.0.1",
+            "192.168.1.0/24"
+        ],
+        "enable_brute_force_protection": true
+    },
+    "last_modified": "2025-12-09T12:33:35.372687",
+    "modified_by": "unknown"
+}

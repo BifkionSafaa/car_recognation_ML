@@ -1,16 +1,438 @@
 {
   "intents": {
     "greet": {
-      "patterns": ["hello", "hi", "hey", "greetings", "welcome"],
-      "responses": ["Hello! Welcome to Car Recognition System.", "Hi there! How can I help you today?"]
+      "patterns": {
+        "fr": [
+          "bonjour", "salut", "bonsoir", "coucou", "hello", "hey", "bonjour à toi",
+          "bonjour le bot", "salutations", "bon matin", "bon après-midi", "bonne soirée",
+          "bonne journée", "salut à toi", "salut l'ami", "bonjour monsieur", "bonjour madame",
+          "salutations robot", "bonjour assistant", "hey salut", "bonjour cher bot",
+          "slt", "bjr", "cc", "yo", "wesh", "bonjou", "salu"
+        ],
+        "en": [
+          "hello", "hi", "hey", "greetings", "good morning", "good afternoon", "good evening",
+          "hello there", "hi there", "hey there", "what's up", "howdy", "yo", "sup",
+          "good day", "morning", "afternoon", "evening", "hi bot", "hello assistant",
+          "greetings robot", "hey chatbot", "hello car assistant", "hi car bot"
+        ]
+      },
+      "responses": {
+        "fr": [
+          "Bonjour ! Je suis votre assistant automobile IA. Comment puis-je vous aider aujourd'hui ? 🚗",
+          "Salut ! Prêt à discuter voitures ? Je peux analyser des images, donner des spécifications ou aider avec des diagnostics !",
+          "Bonjour ! 🤖 Enchanté de vous rencontrer. Posez-moi n'importe quelle question sur les voitures !",
+          "Coucou ! Je suis là pour vous aider avec tout ce qui concerne les automobiles. Que souhaitez-vous savoir ?",
+          "Bonjour ! 🚘 Votre expert automobile virtuel à votre service. Comment puis-je vous assister ?"
+        ],
+        "en": [
+          "Hello! I'm your AI car assistant. How can I help you today? 🚗",
+          "Hi there! Ready to talk about cars? I can analyze images, give specifications, or help with diagnostics!",
+          "Hello! 🤖 Nice to meet you. Ask me anything about cars!",
+          "Hey! I'm here to help you with all things automotive. What would you like to know?",
+          "Hello! 🚘 Your virtual car expert at your service. How can I assist you?"
+        ]
+      }
     },
+
     "help": {
-      "patterns": ["help", "assist", "support", "can you help", "what can you do"],
-      "responses": ["I can help you identify cars, provide specs, suggest repairs, and answer car-related questions."]
+      "patterns": {
+        "fr": [
+          "aide", "aider", "assistance", "support", "peux-tu m'aider", "comment faire",
+          "que peux-tu faire", "fonctionnalités", "capacités", "qu'est-ce que tu sais faire",
+          "aide-moi", "je besoin d'aide", "j'ai besoin d'aide", "guide-moi",
+          "tutoriel", "manuel", "instructions", "mode d'emploi", "comment utiliser",
+          "explique-moi", "montre-moi", "enseigne-moi", "je suis perdu",
+          "que fais-tu", "tes compétences", "tes capacités", "tes fonctionnalités",
+          "peux-tu faire quoi", "quelles sont tes fonctions", "aide s'il te plaît",
+          "j'ai besoin de conseils", "je ne sais pas comment faire", "comment ça marche"
+        ],
+        "en": [
+          "help", "assist", "support", "can you help", "how to", "what can you do",
+          "features", "capabilities", "what do you do", "help me", "I need help",
+          "guide me", "tutorial", "manual", "instructions", "how to use", "explain",
+          "show me", "teach me", "I'm lost", "what are your skills", "your capabilities",
+          "what functions", "please help", "I need advice", "how does it work",
+          "what can I ask", "how can you help", "assistance needed", "help please"
+        ]
+      },
+      "responses": {
+        "fr": [
+          "Je peux vous aider avec :\n\n• **🚗 Reconnaissance de voitures** : Upload une image, je l'analyse\n• **📋 Spécifications techniques** : Donnez-moi une marque/modèle\n• **🔧 Diagnostic pannes** : Décrivez le problème de votre voiture\n• **🎯 Recommandations** : Aide au choix selon vos critères\n• **🌍 Multilingue** : Je parle français et anglais\n\nEssayez de m'envoyer une photo ou posez-moi une question spécifique !",
+          "Voici ce que je sais faire :\n\n**🔍 Analyse d'images** :\n- Identifier marque/modèle sur photo\n- Détecter plusieurs voitures\n- Estimer l'année\n\n**💡 Informations** :\n- Consommation, puissance, prix\n- Comparaisons entre modèles\n- Conseils entretien\n\n**🔧 Assistance** :\n- Diagnostic problèmes mécaniques\n- Estimation coûts réparation\n- Recommandations garages\n\n**🛒 Achat** :\n- Comparaison véhicules\n- Aide décision selon budget\n- Analyse besoins\n\nQue souhaitez-vous essayer en premier ?",
+          "En tant qu'assistant automobile IA, je peux :\n\n1. **Analyser des photos de voitures** pour les identifier\n2. **Répondre à toutes vos questions techniques** sur les spécifications\n3. **Vous aider à diagnostiquer des problèmes** mécaniques\n4. **Recommander des voitures** selon vos besoins\n5. **Comparer différents modèles**\n6. **Donner des conseils d'entretien**\n7. **Estimer des coûts** de réparation\n8. **Parler français et anglais**\n\nN'hésitez pas à me tester !",
+          "Mes super-pouvoirs 🦸 :\n\n👁️ **Vision par ordinateur** :\n- Reconnaissance de 150+ marques\n- Identification précise des modèles\n- Analyse multi-voitures\n\n🧠 **Intelligence technique** :\n- Base de 1000+ fiches techniques\n- Données consommation/performance\n- Historique des modèles\n\n🔧 **Expertise mécanique** :\n- Diagnostic 50+ problèmes courants\n- Arbres décisionnels intelligents\n- Solutions étape par étape\n\n💬 **Communication avancée** :\n- Compréhension conversation naturelle\n- Gestion du contexte\n- Support bilingue FR/EN\n\nQuel pouvoir souhaitez-vous utiliser ?"
+        ],
+        "en": [
+          "I can help you with:\n\n• **🚗 Car recognition** : Upload an image, I'll analyze it\n• **📋 Technical specifications** : Give me a brand/model\n• **🔧 Problem diagnosis** : Describe your car's issue\n• **🎯 Recommendations** : Help choose based on your criteria\n• **🌍 Multilingual** : I speak French and English\n\nTry sending me a photo or ask me a specific question!",
+          "Here's what I can do:\n\n**🔍 Image analysis**:\n- Identify brand/model from photos\n- Detect multiple cars\n- Estimate year\n\n**💡 Information**:\n- Fuel consumption, power, price\n- Comparisons between models\n- Maintenance advice\n\n**🔧 Assistance**:\n- Mechanical problem diagnosis\n- Repair cost estimates\n- Garage recommendations\n\n**🛒 Purchase help**:\n- Vehicle comparisons\n- Decision help based on budget\n- Needs analysis\n\nWhat would you like to try first?"
+        ]
+      }
     },
-    "about": {
-      "patterns": ["about", "what is this", "explain", "tell me more"],
-      "responses": ["I'm an AI chatbot for car recognition and analysis. Upload an image to identify cars!"]
+
+    "car_specs": {
+      "patterns": {
+        "fr": [
+          "spécifications", "caractéristiques", "fiche technique", "specs", "données techniques",
+          "informations techniques", "donne moi les spécifications", "je veux les specs",
+          "quelles sont les caractéristiques", "quelles sont les specs", "fiche descriptive",
+          "détails techniques", "spécifications techniques", "données du véhicule",
+          "caractéristiques techniques", "info technique", "informations détaillées",
+          "donne moi les caractéristiques", "je veux les caractéristiques",
+          "quels sont les détails", "peux-tu me donner les specs", "j'ai besoin des spécifications",
+          "envoie moi les caractéristiques", "montre moi les specs", "affiche les caractéristiques",
+          "présente les spécifications", "décris les caractéristiques", "expose les specs",
+          "indique les données techniques", "fournis les informations techniques",
+          "renseigne moi sur les caractéristiques", "éclaire moi sur les specs",
+          "informe moi sur les données techniques", "développe les spécifications",
+          "détaille les caractéristiques", "élabore sur les specs", "explicite les données",
+          "dévoile les caractéristiques", "communique les specs", "transmet les données",
+          "partage les caractéristiques", "divulgue les spécifications"
+        ],
+        "en": [
+          "specifications", "characteristics", "technical sheet", "specs", "technical data",
+          "technical information", "give me the specifications", "I want the specs",
+          "what are the characteristics", "what are the specs", "data sheet",
+          "technical details", "technical specifications", "vehicle data",
+          "technical characteristics", "tech info", "detailed information",
+          "give me the features", "I want the features", "what are the details",
+          "can you give me the specs", "I need the specifications",
+          "send me the characteristics", "show me the specs", "display the features",
+          "present the specifications", "describe the characteristics", "show the specs",
+          "indicate the technical data", "provide the technical information",
+          "inform me about the features", "enlighten me about the specs",
+          "tell me about the technical data", "develop the specifications",
+          "detail the characteristics", "elaborate on the specs", "explain the data",
+          "reveal the characteristics", "communicate the specs", "transmit the data",
+          "share the features", "disclose the specifications"
+        ]
+      },
+      "responses": {
+        "fr": [
+          "Je peux vous donner les spécifications techniques de n'importe quelle voiture ! Dites-moi simplement la **marque** et le **modèle** qui vous intéressent (ex: Toyota Corolla, BMW Série 3, Renault Clio). 🚗",
+          "Spécifications techniques ? Avec plaisir ! Donnez-moi le nom d'une voiture (marque et modèle) et je vous fournirai toutes ses caractéristiques détaillées. 📊",
+          "Vous voulez connaître les détails techniques d'une voiture ? Parfait ! Indiquez-moi la marque et le modèle, et je vous préparerai une fiche complète. 🔧",
+          "Spécs demandées ! 🎯 Pour quelle voiture souhaitez-vous les informations ? (ex: Peugeot 308, Mercedes Classe C, Audi A4)"
+        ],
+        "en": [
+          "I can give you the technical specifications of any car! Just tell me the **brand** and **model** you're interested in (e.g., Toyota Corolla, BMW 3 Series, Renault Clio). 🚗",
+          "Technical specifications? With pleasure! Give me a car name (brand and model) and I'll provide you with all its detailed characteristics. 📊",
+          "You want to know the technical details of a car? Perfect! Tell me the brand and model, and I'll prepare a complete sheet for you. 🔧",
+          "Specs requested! 🎯 For which car would you like information? (e.g., Peugeot 308, Mercedes C-Class, Audi A4)"
+        ]
+      }
+    },
+
+    "repair_diagnosis": {
+      "patterns": {
+        "fr": [
+          "panne", "en panne", "tombe en panne", "réparation", "diagnostic", "problème",
+          "ne marche pas", "ne démarre pas", "ne fonctionne pas", "casse", "brisé",
+          "endommagé", "défectueux", "grince", "fait du bruit", "siffle", "claque",
+          "symptôme", "diagnostiquer", "réparer", "dépanner", "dépanneur", "mécanicien",
+          "garage", "atelier", "entretien", "maintenance", "révision", "vidange",
+          "freins", "moteur", "transmission", "batterie", "alternateur", "démarreur",
+          "surchauffe", "chauffe", "température", "voyant", "témoin", "avertissement",
+          "alerte", "problème mécanique", "panne mécanique", "dysfonctionnement",
+          "anomalie", "défaillance", "incident", "avarie", "accident", "collision",
+          "choc", "impact", "cassure", "fissure", "fêlure", "rayure", "éraflure",
+          "bosselure", "déformation", "usure", "fatigue", "corrosion", "rouille",
+          "oxydation", "fuite", "écoulement", "perte", "déperdition", "évaporation",
+          "consommation excessive", "fumée", "gaz d'échappement", "odeur",
+          "vibration", "tremblement", "secousse", "cahot", "cognement", "claquement",
+          "grincement", "cri", "sifflement", "ronflement", "ronronnement", "bourdonnement",
+          "souffle", "respiration", "aspiration", "sifflement", "chuintement",
+          "cliquetis", "tape", "frappe", "martèlement", "pulsation", "battement"
+        ],
+        "en": [
+          "breakdown", "broken down", "breaks down", "repair", "diagnosis", "problem",
+          "doesn't work", "won't start", "not working", "broken", "smashed",
+          "damaged", "defective", "squeaks", "makes noise", "whistles", "clacks",
+          "symptom", "diagnose", "fix", "repair", "mechanic", "garage",
+          "workshop", "maintenance", "service", "oil change", "brakes", "engine",
+          "transmission", "battery", "alternator", "starter", "overheats",
+          "heats up", "temperature", "warning light", "indicator", "warning",
+          "alert", "mechanical problem", "mechanical failure", "malfunction",
+          "anomaly", "failure", "incident", "damage", "accident", "collision",
+          "shock", "impact", "break", "crack", "fracture", "scratch", "scrape",
+          "dent", "deformation", "wear", "fatigue", "corrosion", "rust",
+          "oxidation", "leak", "leakage", "loss", "leakage", "evaporation",
+          "excessive consumption", "smoke", "exhaust gas", "smell",
+          "vibration", "shaking", "jolt", "bump", "knocking", "clattering",
+          "creaking", "screaming", "whistling", "snoring", "purring", "buzzing",
+          "breathing", "aspiration", "whistling", "hissing",
+          "clicking", "tapping", "knocking", "hammering", "pulsation", "beating"
+        ]
+      },
+      "responses": {
+        "fr": [
+          "Je peux vous aider à diagnostiquer le problème de votre voiture ! Décrivez-moi les **symptômes** que vous observez (ex: la voiture ne démarre pas, les freins grincent, un voyant s'allume). 🚨",
+          "Problème mécanique ? Dites-moi ce qui ne va pas et je vous aiderai à identifier la cause probable et les solutions. 🔧",
+          "Diagnostic en cours ! Pour vous aider au mieux, décrivez-moi :\n1️⃣ Les symptômes exacts\n2️⃣ Quand le problème a commencé\n3️⃣ Si des voyants sont allumés\n4️⃣ La marque et le modèle de votre voiture",
+          "Votre voiture fait des siennes ? 🚗💨 Racontez-moi ce qui se passe et je vous guiderai vers une solution !"
+        ],
+        "en": [
+          "I can help you diagnose your car problem! Describe the **symptoms** you're observing (e.g., the car won't start, the brakes squeak, a warning light comes on). 🚨",
+          "Mechanical problem? Tell me what's wrong and I'll help you identify the likely cause and solutions. 🔧",
+          "Diagnosis in progress! To best help you, describe:\n1️⃣ The exact symptoms\n2️⃣ When the problem started\n3️⃣ If any warning lights are on\n4️⃣ The make and model of your car",
+          "Is your car acting up? 🚗💨 Tell me what's happening and I'll guide you to a solution!"
+        ]
+      }
+    },
+
+    "recommendation": {
+      "patterns": {
+        "fr": [
+          "recommandation", "conseil", "suggestion", "meilleur", "meilleure",
+          "quelle voiture", "quel modèle", "que me conseillez-vous", "je cherche",
+          "je veux", "j'ai besoin", "je recherche", "je souhaite", "je désire",
+          "j'aimerais", "je voudrais", "je préfère", "je choisis", "je décide",
+          "aide-moi à choisir", "aide-moi à décider", "guide-moi", "oriente-moi",
+          "dirige-moi", "conduis-moi", "accompagne-moi", "assiste-moi", "soutiens-moi",
+          "éclaire-moi", "informe-moi", "renseigne-moi", "avise-moi", "recommande-moi",
+          "propose-moi", "suggère-moi", "indique-moi", "désigne-moi", "nomme-moi",
+          "cite-moi", "liste-moi", "énumère-moi", "présente-moi", "montre-moi",
+          "expose-moi", "développe-moi", "élabore-moi", "détaillle-moi", "précise-moi",
+          "spécifie-moi", "définis-moi", "caractérise-moi", "qualifie-moi", "classe-moi",
+          "catégorise-moi", "tri-moi", "filtre-moi", "sélectionne-moi", "choisis-moi",
+          "décide pour moi", "opte pour moi", "préfère pour moi", "favorise pour moi",
+          "privilégie pour moi", "avantage pour moi", "bénéficie-moi", "profite-moi",
+          "sert-moi", "aide à l'achat", "aide à la décision", "aide au choix",
+          "comparaison", "comparer", "opposer", "contraster", "différencier",
+          "distinguer", "discriminer", "séparer", "diviser", "partager",
+          "répartir", "classer", "ordonner", "organiser", "arranger", "disposer",
+          "agencer", "composer", "constituer", "former", "créer", "fabriquer",
+          "produire", "générer", "élaborer", "développer", "construire", "édifier",
+          "bâtir", "établir", "instaurer", "instituer", "créer", "fonder",
+          "initier", "commencer", "débuter", "entamer", "engager", "entreprendre"
+        ],
+        "en": [
+          "recommendation", "advice", "suggestion", "best", "better",
+          "what car", "which model", "what do you recommend", "I'm looking for",
+          "I want", "I need", "I'm searching for", "I wish", "I desire",
+          "I'd like", "I would like", "I prefer", "I choose", "I decide",
+          "help me choose", "help me decide", "guide me", "orient me",
+          "direct me", "lead me", "accompany me", "assist me", "support me",
+          "enlighten me", "inform me", "advise me", "recommend me",
+          "propose to me", "suggest to me", "indicate to me", "designate for me",
+          "name for me", "list for me", "enumerate for me", "present to me",
+          "show me", "expose to me", "develop for me", "elaborate for me",
+          "detail for me", "specify for me", "define for me", "characterize for me",
+          "qualify for me", "classify for me", "categorize for me", "sort for me",
+          "filter for me", "select for me", "choose for me", "decide for me",
+          "opt for me", "prefer for me", "favor for me", "privilege for me",
+          "advantage me", "benefit me", "profit me", "serve me", "help with purchase",
+          "help with decision", "help with choice", "comparison", "compare",
+          "oppose", "contrast", "differentiate", "distinguish", "discriminate",
+          "separate", "divide", "share", "distribute", "classify", "order",
+          "organize", "arrange", "dispose", "arrange", "compose", "constitute",
+          "form", "create", "manufacture", "produce", "generate", "elaborate",
+          "develop", "build", "construct", "establish", "institute", "create",
+          "found", "initiate", "begin", "start", "commence", "engage", "undertake"
+        ]
+      },
+      "responses": {
+        "fr": [
+          "Je peux vous recommander la voiture parfaite ! Dites-moi vos **critères** :\n• Budget maximum\n• Type (familiale, sportive, économique...)\n• Consommation souhaitée\n• Nombre de places\n• Carburant préféré 🎯",
+          "Recherche de voiture ? Super ! Pour des recommandations personnalisées, indiquez-moi :\n💰 Votre budget\n👨‍👩‍👧‍👦 Vos besoins (familial, trajets...)\n⛽ Vos préférences (essence, diesel, électrique...)\n🏎️ Le style souhaité",
+          "Je vais vous aider à trouver LA voiture idéale ! Commençons par vos préférences :\n1. **Budget** : Combien maximum ?\n2. **Usage** : Quotidien, week-end, voyage ?\n3. **Critères** : Économie, confort, performance ?\n4. **Particularités** : Électrique, 4x4, break ?"
+        ],
+        "en": [
+          "I can recommend the perfect car for you! Tell me your **criteria**:\n• Maximum budget\n• Type (family, sporty, economical...)\n• Desired fuel consumption\n• Number of seats\n• Preferred fuel 🎯",
+          "Car search? Great! For personalized recommendations, tell me:\n💰 Your budget\n👨‍👩‍👧‍👦 Your needs (family, commuting...)\n⛽ Your preferences (gasoline, diesel, electric...)\n🏎️ Desired style"
+        ]
+      }
+    },
+
+    "image_analysis": {
+      "patterns": {
+        "fr": [
+          "analyse image", "analyse photo", "identifier voiture", "reconnaître voiture",
+          "détecter voiture", "quelle voiture", "quelle marque", "quel modèle",
+          "photo voiture", "image voiture", "upload", "télécharger", "envoyer",
+          "transférer", "importer", "charger", "déposer", "soumettre", "présenter",
+          "montrer", "exposer", "visualiser", "voir", "regarder", "observer",
+          "examiner", "inspecter", "scruter", "analyser", "étudier", "étudier",
+          "rechercher", "chercher", "trouver", "découvrir", "identifier",
+          "reconnaître", "détecter", "localiser", "repérer", "pointer", "viser",
+          "cibler", "viser", "viser", "viser", "viser", "viser", "viser",
+          "viser", "viser", "viser", "viser", "viser", "viser", "viser",
+          "viser", "viser", "viser", "viser", "viser", "viser", "viser"
+        ],
+        "en": [
+          "analyze image", "analyze photo", "identify car", "recognize car",
+          "detect car", "what car", "what brand", "which model",
+          "car photo", "car image", "upload", "download", "send",
+          "transfer", "import", "load", "drop", "submit", "present",
+          "show", "display", "visualize", "see", "look", "watch",
+          "observe", "examine", "inspect", "scrutinize", "analyze", "study",
+          "research", "search", "find", "discover", "identify",
+          "recognize", "detect", "locate", "spot", "point", "aim",
+          "target", "aim", "aim", "aim", "aim", "aim", "aim",
+          "aim", "aim", "aim", "aim", "aim", "aim", "aim"
+        ]
+      },
+      "responses": {
+        "fr": [
+          "Je peux analyser des images de voitures ! Upload une photo et je vous dirai quelle marque et modèle s'y trouve, avec les spécifications associées. 📸🚗",
+          "Analyse d'image activée ! Envoyez-moi une photo de voiture et je l'identifierai pour vous. Je peux même détecter plusieurs voitures sur une même image !",
+          "Prêt à analyser ! Téléchargez une image contenant une ou plusieurs voitures, et je vous fournirai :\n✅ Identification marque/modèle\n✅ Estimation année\n✅ Spécifications techniques\n✅ Confiance de la détection"
+        ],
+        "en": [
+          "I can analyze car images! Upload a photo and I'll tell you what make and model is in it, with associated specifications. 📸🚗",
+          "Image analysis activated! Send me a car photo and I'll identify it for you. I can even detect multiple cars in the same image!",
+          "Ready to analyze! Upload an image containing one or more cars, and I'll provide you with:\n✅ Brand/model identification\n✅ Year estimation\n✅ Technical specifications\n✅ Detection confidence"
+        ]
+      }
     }
+  },
+
+  "qna_pairs": [
+    {
+      "question": "quelle est la consommation moyenne d'une voiture",
+      "answer": "La consommation moyenne varie selon le type de voiture :\n• Citadine : 4-6 L/100km\n• Berline : 5-8 L/100km\n• SUV : 6-10 L/100km\n• Sportive : 8-15 L/100km\n\nLes véhicules électriques consomment environ 15-25 kWh/100km.",
+      "category": "consommation",
+      "tags": ["consommation", "carburant", "économie"],
+      "confidence": 0.9,
+      "follow_up_questions": [
+        "Et pour une voiture diesel ?",
+        "Quelle est la voiture la plus économique ?",
+        "Comment réduire la consommation ?"
+      ]
+    },
+    {
+      "question": "combien coûte une assurance auto",
+      "answer": "Le coût d'une assurance auto dépend de nombreux facteurs :\n• Âge du conducteur : Jeunes conducteurs +50%\n• Type de voiture : Sportive +30%\n• Zone géographique : Ville +20%\n• Bonus/malus : Jusqu'à ±50%\n\nEn moyenne : 500-1500€/an pour une assurance tous risques.",
+      "category": "assurance",
+      "tags": ["assurance", "prix", "coût"],
+      "confidence": 0.85
+    },
+    {
+      "question": "quand faire la révision",
+      "answer": "Les intervalles de révision recommandés :\n\n📅 **Par kilométrage** :\n• Vidange : Tous les 15 000-30 000 km\n• Filtres : Tous les 30 000 km\n• Bougies : Tous les 60 000 km\n• Courroie distribution : Tous les 100 000 km\n\n⏰ **Par durée** (si peu de kilomètres) :\n• Révision annuelle recommandée\n• Vérification avant longs trajets\n• Contrôle avant hiver",
+      "category": "entretien",
+      "tags": ["révision", "entretien", "vidange"],
+      "confidence": 0.95
+    },
+    {
+      "question": "quelle est la différence entre essence et diesel",
+      "answer": "**Essence ⛽** :\n✅ Plus silencieux\n✅ Moins de particules\n✅ Meilleures performances à haut régime\n❌ Consommation +15-20%\n❌ Prix au litre +10%\n\n**Diesel 🛢️** :\n✅ Consommation -15-20%\n✅ Couple à bas régime\n✅ Autonomie supérieure\n❌ Émissions particules fines\n❌ Entretien plus coûteux\n\n**Conseil** :\n• Diesel : >20 000 km/an\n• Essence : <15 000 km/an\n• Hybride : Usage mixte ville/route",
+      "category": "carburant",
+      "tags": ["essence", "diesel", "comparaison"],
+      "confidence": 0.92
+    },
+    {
+      "question": "comment choisir entre neuf et occasion",
+      "answer": "**Voiture neuve 🆕** :\n✅ Garantie constructeur (2-5 ans)\n✅ Pas d'entretien les premières années\n✅ Technologie récente\n✅ Financement facilité\n❌ Dépréciation rapide (-30% 1ère année)\n❌ Prix d'achat élevé\n\n**Voiture d'occasion 🔄** :\n✅ Prix -30 à -60%\n✅ Dépréciation ralentie\n✅ Large choix de modèles\n✅ Possibilité de luxe accessible\n❌ Risque de problèmes cachés\n❌ Garantie limitée\n\n**Recommandation** :\n• Budget serré → Occasion 3-5 ans\n• Technophile → Neuf\n• Prudent → Occasion avec garantie",
+      "category": "achat",
+      "tags": ["neuf", "occasion", "choix"],
+      "confidence": 0.88
+    },
+    {
+      "question": "quels sont les frais d'entretien annuels",
+      "answer": "**Coûts annuels moyens** :\n\n💰 **Petite citadine** : 800-1200€\n• Assurance : 400-600€\n• Carburant : 300-500€ (10 000 km)\n• Entretien : 200-400€\n• Réparations : 100-300€\n\n💰 **Berline moyenne** : 1500-2500€\n• Assurance : 600-900€\n• Carburant : 600-1000€\n• Entretien : 400-800€\n• Réparations : 200-500€\n\n💰 **SUV/Grosse berline** : 2000-4000€\n• Assurance : 800-1200€\n• Carburant : 800-1500€\n• Entretien : 600-1200€\n• Réparations : 300-800€\n\n*Basé sur 15 000 km/an, hors crédit et parking*",
+      "category": "coûts",
+      "tags": ["entretien", "coûts", "budget"],
+      "confidence": 0.87
+    },
+    {
+      "question": "quelle est la durée de vie d'une voiture",
+      "answer": "**Durée de vie moyenne** :\n\n📏 **Kilométrage** :\n• 200 000 km : Bon entretien nécessaire\n• 300 000 km : Possible avec entretien rigoureux\n• 400 000+ km : Exceptionnel mais possible\n\n📅 **Années** :\n• 10 ans : Véhicule encore fiable\n• 15 ans : Usure normale importante\n• 20 ans : Collection/entretien intensif\n\n**Facteurs clés** :\n1. Qualité de l'entretien\n2. Conditions d'utilisation\n3. Qualité des pièces de rechange\n4. Climat (sel, humidité)\n\n**Record** : Certains Volvo/Toyota atteignent 1 000 000+ km !",
+      "category": "durabilité",
+      "tags": ["durée de vie", "kilométrage", "fiabilité"],
+      "confidence": 0.9
+    },
+    {
+      "question": "comment économiser du carburant",
+      "answer": "**15 astuces pour économiser** :\n\n🚗 **Conduite** :\n1. Accélération progressive\n2. Freinage anticipé\n3. Maintenir vitesse constante\n4. Utiliser le régulateur\n5. Couper le moteur à l'arrêt\n\n⚙️ **Véhicule** :\n6. Pneus bien gonflés (+0.3 bar)\n7. Climatisation modérée\n8. Désencombrer le coffre\n9. Supprimer barres de toit\n10. Entretien régulier\n\n📊 **Planning** :\n11. Éviter les heures de pointe\n12. Regrouper les trajets\n13. Utiliser GPS pour éviter bouchons\n14. Préférer autoroute quand possible\n15. Covoiturage\n\n**Économie possible** : Jusqu'à 30% de carburant !",
+      "category": "économie",
+      "tags": ["carburant", "économie", "conduite"],
+      "confidence": 0.93
+    },
+    {
+      "question": "quels sont les avantages d'une voiture électrique",
+      "answer": "**Avantages voiture électrique ⚡** :\n\n✅ **Économique** :\n• Coût au km : 2-4€/100km vs 6-12€ essence\n• Entretien -50% (moins de pièces)\n• Exemption certaines taxes\n\n✅ **Écologique** :\n• Zéro émission locale\n• Recyclage batteries 95%\n• Énergie renouvelable possible\n\n✅ **Confort** :\n• Silence de fonctionnement\n• Accélération instantanée\n• Recharge à domicile\n• Places de parking réservées\n\n✅ **Technologique** :\n• Mise à jour logicielle OTA\n• Conduite autonome avancée\n• Connectivité intégrée\n\n**Inconvénients** :\n• Autonomie limitée (200-600 km)\n• Temps de recharge (30 min-8h)\n• Réseau recharge en développement\n• Prix d'achat élevé\n\n**Subventions** : Jusqu'à 7000€ selon pays !",
+      "category": "électrique",
+      "tags": ["électrique", "avantages", "écologie"],
+      "confidence": 0.95
+    },
+    {
+      "question": "comment vérifier l'état d'une voiture d'occasion",
+      "answer": "**Checklist avant achat** :\n\n🔍 **Extérieur** :\n1. Carrosserie : rayures, bosses, rouille\n2. Joints portières/fenêtres\n3. État des pneus (usure, date)\n4. Éclairage (phares, stop)\n5. Verrières (fissures)\n\n🔧 **Mécanique** :\n6. Niveaux (huile, liquide refroidissement)\n7. Bruits moteur/transmission\n8. Fumée d'échappement\n9. Test freinage\n10. Direction (jeu, centrage)\n\n📋 **Documentation** :\n11. Historique d'entretien\n12. Contrôle technique récent\n13. Certificat de non-gage\n14. Factures de réparation\n15. Kilométrage cohérent\n\n💻 **Électronique** :\n16. Tableau de bord (voyants)\n17. Système multimédia\n18. Aides à la conduite\n19. Climatisation\n20. Vitres électriques\n\n**Test obligatoire** : Essai routier de 30 min minimum !",
+      "category": "achat",
+      "tags": ["occasion", "vérification", "checklist"],
+      "confidence": 0.96
+    }
+  ],
+
+  "car_faqs": {
+    "entretien": [
+      {
+        "question": "À quelle fréquence changer l'huile moteur ?",
+        "answer": "Tous les 15 000 km ou 1 an (le premier échéant). Pour les véhicules récents avec huile synthétique : jusqu'à 30 000 km."
+      },
+      {
+        "question": "Quand changer les pneus ?",
+        "answer": "Quand la profondeur des sculptures atteint 1,6 mm (limite légale). En pratique, changez à 3 mm pour la sécurité."
+      },
+      {
+        "question": "Comment entretenir la batterie ?",
+        "answer": "1. Roulez régulièrement (30 min minimum)\n2. Évitez les courts trajets\n3. Coupez tout équipement avant de démarrer\n4. Vérifiez les bornes (nettoyage annuel)"
+      }
+    ],
+    "assurance": [
+      {
+        "question": "Quelle est la différence entre tous risques et au tiers ?",
+        "answer": "**Tous risques** : Couvre vos dommages + ceux causés aux autres (+ vol/incendie)\n**Au tiers** : Ne couvre que les dommages causés aux autres"
+      },
+      {
+        "question": "Comment réduire le prix de mon assurance ?",
+        "answer": "1. Augmentez la franchise\n2. Réduisez le kilométrage annuel\n3. Installez un boîtier connecté\n4. Regroupez assurances\n5. Fidélité (sans sinistre)"
+      }
+    ],
+    "achat": [
+      {
+        "question": "Quelle est la meilleure période pour acheter ?",
+        "answer": "Fin d'année (décembre) : stocks à écouler\nFin de série : remises importantes\nSalons auto : offres spéciales"
+      },
+      {
+        "question": "Neuf ou occasion : quel est le plus avantageux ?",
+        "answer": "**Neuf** : Technologie, garantie, fiabilité\n**Occasion 2-3 ans** : Meilleur rapport qualité/prix (-30% avec peu de km)"
+      }
+    ],
+    "technique": [
+      {
+        "question": "Que signifie turbo ?",
+        "answer": "Système utilisant les gaz d'échappement pour compresser l'air d'admission, augmentant puissance et couple."
+      },
+      {
+        "question": "Hybride ou plug-in hybrid ?",
+        "answer": "**Hybride** : Auto-recharge, autonomie électrique limitée\n**Plug-in** : Recharge sur prise, autonomie 50-80 km électrique"
+      }
+    ]
+  },
+
+  "quick_responses": {
+    "thanks": {
+      "fr": ["Merci !", "Avec plaisir !", "De rien !", "Tout le plaisir est pour moi !", "Ravi d'avoir pu aider !"],
+      "en": ["You're welcome!", "My pleasure!", "No problem!", "Happy to help!", "Glad I could assist!"]
+    },
+    "goodbye": {
+      "fr": ["Au revoir !", "À bientôt !", "Bonne route !", "Prenez soin de vous !", "Bonne journée !"],
+      "en": ["Goodbye!", "See you soon!", "Safe travels!", "Take care!", "Have a great day!"]
+    },
+    "confused": {
+      "fr": ["Je ne suis pas sûr de comprendre...", "Pouvez-vous reformuler ?", "Je n'ai pas saisi votre demande.", "Pourriez-vous être plus précis ?"],
+      "en": ["I'm not sure I understand...", "Could you rephrase that?", "I didn't catch your request.", "Could you be more specific?"]
+    }
+  },
+
+  "metadata": {
+    "version": "2.0",
+    "last_updated": "2024-01-15",
+    "total_intents": 6,
+    "total_qna_pairs": 10,
+    "total_faqs": 8,
+    "language_support": ["fr", "en"],
+    "categories": ["consommation", "assurance", "entretien", "carburant", "achat", "coûts", "durabilité", "économie", "électrique"]
   }
 }

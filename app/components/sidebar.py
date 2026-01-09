@@ -1,74 +1,129 @@
 """
-Sidebar component for Streamlit app
+Sidebar component - Gère automatiquement admin/user
 """
 import streamlit as st
-from app.core.config import AppConfig
 from app.core.state_manager import StateManager
 
 def render_sidebar():
-    """Render application sidebar with navigation"""
+    """Affiche la sidebar appropriée selon le rôle"""
     
-    # Logo and title
-    st.markdown(f"""
-    <div style='text-align: center; padding: 20px 0;'>
-        <h1 style='font-size: 2rem; margin: 0;'>{AppConfig.PAGE_ICON}</h1>
-        <h2 style='font-size: 1.2rem; margin: 10px 0; color: {AppConfig.PRIMARY_COLOR};'>Car Recognition</h2>
-    </div>
-    """, unsafe_allow_html=True)
+    # Déterminer si c'est un admin ou user
+    is_admin = StateManager.get("is_admin", False)
     
-    st.markdown("---")
+    if is_admin:
+        render_admin_sidebar()
+    else:
+        render_user_sidebar()
+
+def render_user_sidebar():
+    """Sidebar pour utilisateurs normaux"""
     
-    # Navigation
-    st.markdown("### Navigation")
+    st.title("🚗 Menu Utilisateur")
     
-    nav_options = AppConfig.get_nav_items()
+    # Menu items avec icônes
+    menu_items = {
+        "Home": "🏠",
+        "Detection": "🔍", 
+        "Chatbot": "🤖",
+        "Recommendations": "⭐",
+        "Dashboard": "📊",
+        "History": "🕘",
+        "Aide": "❓"
+    }
+    
+    # Page actuelle
     current_page = StateManager.get("page", "Home")
     
-    # Create navigation buttons
-    for page_name, page_info in nav_options.items():
-        icon = page_info["icon"]
-        label = page_info.get("label", page_name)
+    # Afficher les boutons du menu
+    for page_name, icon in menu_items.items():
+        is_active = (current_page == page_name)
         
-        # Highlight current page
-        if page_name == current_page:
-            button_style = f"background-color: {AppConfig.PRIMARY_COLOR}; color: white; padding: 10px; border-radius: 5px; margin: 5px 0;"
-        else:
-            button_style = "padding: 10px; border-radius: 5px; margin: 5px 0; cursor: pointer;"
-        
-        if st.button(f"{icon} {label}", key=f"nav_{page_name}", use_container_width=True):
-            StateManager.navigate_to(page_name)
+        if st.button(
+            f"{icon} {page_name}",
+            key=f"user_btn_{page_name}",
+            use_container_width=True,
+            type="primary" if is_active else "secondary"
+        ):
+            StateManager.set("page", page_name)
+            st.rerun()
     
+    # Séparateur
     st.markdown("---")
     
-    # About section
-    st.markdown("### ℹ️ À propos")
-    st.info(
-        "**Système de reconnaissance de voitures**\n\n"
-        "Détection et classification de voitures avec IA (YOLO et CNN)."
-    )
+    # Informations utilisateur
+    user = StateManager.get("current_user")
+    if user:
+        st.markdown(f"**👤 {user.get('username', 'Utilisateur')}**")
+        st.markdown(f"*{user.get('email', '')}*")
+    
+    # Bouton déconnexion
+    if st.button("🚪 Déconnexion", use_container_width=True):
+        StateManager.logout()
+        st.rerun()
+
+def render_admin_sidebar():
+    """Sidebar pour administrateurs"""
+    
+    st.title("👑 Menu Admin")
+    
+    # Menu items admin
+    menu_items = {
+        "Adashboard": "📊 Dashboard",
+        "analytics": "📈 Analytics", 
+        "user_manager": "👥 Gestion Users",
+        "chatbot_manager": "🤖 Chatbot Manager",
+        "reports": "📄 Reports",
+        "system": "⚙️ System",
+        "site_settings": "🌐 Paramètres"
+    }
+    
+    # Page actuelle
+    current_page = StateManager.get("page", "Adashboard")
+    
+    # Sections du menu
+    st.markdown("### 📊 Administration")
+    admin_pages = ["Adashboard", "analytics", "user_manager", "chatbot_manager"]
+    for page_id in admin_pages:
+        if page_id in menu_items:
+            label = menu_items[page_id]
+            is_active = (current_page == page_id)
+            
+            if st.button(
+                label,
+                key=f"admin_btn_{page_id}",
+                use_container_width=True,
+                type="primary" if is_active else "secondary"
+            ):
+                StateManager.set("page", page_id)
+                st.rerun()
     
     st.markdown("---")
+    st.markdown("### ⚙️ Configuration")
+    config_pages = ["reports", "system", "site_settings"]
+    for page_id in config_pages:
+        if page_id in menu_items:
+            label = menu_items[page_id]
+            is_active = (current_page == page_id)
+            
+            if st.button(
+                label,
+                key=f"admin_config_{page_id}",
+                use_container_width=True,
+                type="primary" if is_active else "secondary"
+            ):
+                StateManager.set("page", page_id)
+                st.rerun()
     
-    # Status indicator
-    st.markdown("### 📊 Statut")
-    pipeline = StateManager.get_pipeline()
-    if pipeline:
-        st.success("✅ Système opérationnel")
-        
-        # Performance stats (if available)
-        if hasattr(pipeline, 'get_performance_stats'):
-            stats = pipeline.get_performance_stats()
-            if stats and "cache" in stats:
-                cache_stats = stats["cache"]
-                st.caption(f"Cache: {cache_stats.get('hit_rate', 'N/A')}")
-    else:
-        st.warning("⚠️ Pipeline non initialisé")
-
-
-
-
-
-
-
-
-
+    # Séparateur
+    st.markdown("---")
+    
+    # Informations admin
+    user = StateManager.get("current_user")
+    if user:
+        st.markdown(f"**👑 {user.get('username', 'Administrateur')}**")
+        st.markdown(f"*{user.get('email', '')}*")
+    
+    # Bouton déconnexion
+    if st.button("🚪 Déconnexion", use_container_width=True):
+        StateManager.logout()
+        st.rerun()
