@@ -103,13 +103,14 @@ class DatabaseManager:
             if cursor.fetchone():
                 username = f"{username}_{str(uuid.uuid4())[:4]}"
             
+            # Insérer l'utilisateur (avec la colonne name pour le nom complet)
             cursor.execute("""
                 INSERT INTO users (
-                    username, email, password_hash, first_name, last_name,
+                    username, email, password_hash, name, first_name, last_name,
                     is_admin, is_active
-                ) VALUES (%s, %s, %s, %s, %s, %s, %s)
-                RETURNING id, username, email, first_name, last_name, is_admin, created_at
-            """, (username, email.lower(), hashed_pwd, first_name, last_name, is_admin, True))
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                RETURNING id, username, email, name, first_name, last_name, is_admin, created_at
+            """, (username, email.lower(), hashed_pwd, full_name.strip(), first_name, last_name, is_admin, True))
             
             user = cursor.fetchone()
             conn.commit()
@@ -196,6 +197,52 @@ class DatabaseManager:
         except Exception as e:
             print(f"Erreur récupération utilisateurs: {e}")
             return []
+    
+    def get_all_users_count(self):
+        """Récupère le nombre total d'utilisateurs"""
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor()
+            cursor.execute("SELECT COUNT(*) FROM users")
+            count = cursor.fetchone()[0]
+            conn.close()
+            return count or 0
+        except Exception as e:
+            print(f"Erreur comptage utilisateurs: {e}")
+            return 0
+    
+    def get_total_messages_count(self):
+        """Récupère le nombre total de messages"""
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor()
+            cursor.execute("SELECT COUNT(*) FROM chat_history")
+            count = cursor.fetchone()[0]
+            conn.close()
+            return count or 0
+        except Exception as e:
+            print(f"Erreur comptage messages: {e}")
+            return 0
+    
+    def get_active_users_last_30_days(self):
+        """Récupère le nombre d'utilisateurs actifs dans les 30 derniers jours"""
+        try:
+            conn = self._get_connection()
+            cursor = conn.cursor()
+            cursor.execute("""
+                SELECT COUNT(DISTINCT user_id) 
+                FROM (
+                    SELECT user_id FROM detections WHERE created_at >= NOW() - INTERVAL '30 days'
+                    UNION
+                    SELECT user_id FROM chat_history WHERE created_at >= NOW() - INTERVAL '30 days'
+                ) active_users
+            """)
+            count = cursor.fetchone()[0]
+            conn.close()
+            return count or 0
+        except Exception as e:
+            print(f"Erreur comptage utilisateurs actifs: {e}")
+            return 0
     
     def update_user_role(self, user_id: int, is_admin: bool) -> bool:
         """Mettre à jour le rôle d'un utilisateur"""

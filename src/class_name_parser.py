@@ -114,5 +114,3 @@ def parse_class_name(class_name: str) -> dict:
         "year_idx": year_idx
     }
 
-
-

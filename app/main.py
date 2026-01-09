@@ -107,8 +107,9 @@ def render_admin_sidebar():
         menu_items = [
             ("📊 Dashboard", "Adashboard"),
             ("📈 Rapports", "analytics"),
-            ("🤖 Chatbot", "chatbot_admin"),  # <-- AJOUTER
-            ("🔍 Détection", "detection_admin"),  # <-- AJOUTER
+            ("👥 Gestion Utilisateurs", "user_manager"),
+            ("🤖 Chatbot", "chatbot_admin"),
+            ("🔍 Détection", "detection_admin"),
             ("🕘 Historique", "history"),
             ("🌐 Paramètres de site", "site_settings"),
         ]
@@ -244,8 +245,14 @@ def show_admin_interface():
             show_user_manager()
         
         elif current_page == "history":
-            from app.admin.historyA import apply_history_styles
-            apply_history_styles()
+            try:
+                from app.admin.historyA import show_history
+                show_history()
+            except Exception as e:
+                st.error(f"❌ Erreur lors du chargement de l'historique : {e}")
+                import traceback
+                with st.expander("🐛 Détails de l'erreur"):
+                    st.code(traceback.format_exc())
         
         elif current_page == "Detection":
             from app.user.detection import show_detection

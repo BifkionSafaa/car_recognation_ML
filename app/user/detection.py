@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from src.predict import PredictionPipeline
 from app.database import DatabaseManager
 from src.logger import setup_logger
+from app.config_manager import config_manager
 
 logger = setup_logger(__name__)
 
@@ -134,6 +135,71 @@ def draw_beautiful_bbox(image, detections, classifications):
 
 def show_detection():
     """Display modern and fun detection page"""
+    
+    # ============================================
+    # VÉRIFICATION D'ACCÈS À LA DÉTECTION
+    # ============================================
+    try:
+        # Récupérer la configuration (comme pour le chatbot)
+        detection_config = config_manager.get_detection_config()
+        detection_enabled = detection_config.get('enabled', True)
+        
+        if not detection_enabled:
+            # Page de maintenance stylée
+            st.markdown("""
+            <style>
+            .maintenance-container {
+                text-align: center;
+                padding: 80px 20px;
+                background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+                border-radius: 25px;
+                color: white;
+                box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+                margin: 40px auto;
+                max-width: 800px;
+            }
+            .maintenance-icon {
+                font-size: 80px;
+                margin-bottom: 20px;
+                animation: pulse 2s infinite;
+            }
+            @keyframes pulse {
+                0% { transform: scale(1); }
+                50% { transform: scale(1.1); }
+                100% { transform: scale(1); }
+            }
+            </style>
+            
+            <div class='maintenance-container'>
+                <div class='maintenance-icon'>🔧</div>
+                <h1 style='font-size: 36px; margin-bottom: 15px;'>Fonctionnalité en maintenance</h1>
+                <p style='font-size: 18px; opacity: 0.9; max-width: 600px; margin: 0 auto 30px auto;'>
+                    La détection de voitures est temporairement indisponible pour maintenance technique.
+                    Notre équipe travaille activement à rétablir le service.
+                </p>
+                <div style='background: rgba(255,255,255,0.1); padding: 20px; border-radius: 15px; max-width: 500px; margin: 0 auto;'>
+                    <p style='margin: 0; font-size: 14px;'>📞 <strong>Support :</strong> support@carrecognition.com</p>
+                    <p style='margin: 10px 0 0 0; font-size: 14px;'>🕒 <strong>Estimation :</strong> Disponible prochainement</p>
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+            
+            # Options alternatives
+            st.markdown("---")
+            col1, col2 = st.columns(2)
+            with col1:
+                if st.button("🔄 Vérifier le statut", use_container_width=True):
+                    st.rerun()
+            with col2:
+                if st.button("💬 Utiliser le chatbot", use_container_width=True):
+                    from app.core.state_manager import StateManager
+                    StateManager.set("user_page", "Chatbot")
+                    st.rerun()
+            
+            return  # STOPPEZ ICI - pas d'accès à la détection
+    except Exception as e:
+        logger.warning(f"Erreur vérification accès détection: {e}")
+        # Continuer en cas d'erreur
     
     # Modern animated header with fun effects
     st.markdown("""

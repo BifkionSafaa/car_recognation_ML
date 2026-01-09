@@ -235,26 +235,28 @@ def show_admin_dashboard():
     # KPI 1: Total Utilisateurs
     with col1:
         try:
+            # Utiliser la nouvelle méthode
+            total_users = db.get_all_users_count()
+            active_users_30d = db.get_active_users_last_30_days()
+            
+            # Calculer nouveaux utilisateurs (7 derniers jours)
             conn = db._get_connection()
             cursor = conn.cursor()
-            cursor.execute("SELECT COUNT(*) FROM users WHERE is_active = TRUE")
-            total_users = cursor.fetchone()[0]
-            
             cursor.execute("""
                 SELECT COUNT(*) FROM users 
                 WHERE created_at >= NOW() - INTERVAL '7 days'
             """)
-            new_users = cursor.fetchone()[0]
+            new_users = cursor.fetchone()[0] or 0
             conn.close()
             
             render_kpi_card(
                 icon="👥",
-                label="Utilisateurs Actifs",
+                label="Total Utilisateurs",
                 value=f"{total_users:,}",
-                change=f"+{new_users} cette semaine",
+                change=f"{active_users_30d} actifs (30j) | +{new_users} cette semaine",
                 gradient="primary"
             )
-        except:
+        except Exception as e:
             render_kpi_card("👥", "Utilisateurs", "N/A", "", "primary")
     
     # KPI 2: Détections Totales
@@ -272,8 +274,9 @@ def show_admin_dashboard():
     
     # KPI 3: Messages Chatbot
     with col3:
+        # Utiliser la nouvelle méthode pour le total
+        total_messages = db.get_total_messages_count()
         chat_stats = analytics.get_chat_stats()
-        total_messages = chat_stats.get('total_messages', 0)
         
         render_kpi_card(
             icon="💬",
