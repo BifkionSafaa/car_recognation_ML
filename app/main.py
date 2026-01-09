@@ -266,28 +266,14 @@ def show_admin_interface():
             show_site_settings()
         
         elif current_page == "chatbot_admin":
-            from app.admin.chatbot_manager import show_chatbot_manager
-            show_chatbot_manager()
+            # Admin utilise la même page chatbot que les users
+            from app.user.chatbot import show_chatbot
+            show_chatbot()
         
         elif current_page == "detection_admin":
-            # Page de gestion des détections pour admin
-            st.title("🔍 Gestion des Détections - Admin")
-            st.info("Interface de gestion des détections pour les administrateurs")
-            from app.database import DatabaseManager
-            db = DatabaseManager()
-            
-            # Afficher les statistiques des détections
-            try:
-                detections = db.get_all_detections(limit=100)
-                if detections:
-                    st.subheader(f"📊 Dernières {len(detections)} détections")
-                    import pandas as pd
-                    df = pd.DataFrame(detections)
-                    st.dataframe(df, use_container_width=True)
-                else:
-                    st.info("Aucune détection trouvée")
-            except Exception as e:
-                st.error(f"Erreur lors du chargement des détections : {e}")
+            # Admin utilise la même page détection que les users
+            from app.user.detection import show_detection
+            show_detection()
         
         else:
             st.error(f"❌ Page non trouvée : {current_page}")
