@@ -1,5 +1,5 @@
 """
-Chatbot page
+Chatbot page améliorée (UI moderne style ChatGPT/v0)
 """
 import streamlit as st
 import sys
@@ -9,78 +9,496 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from src.chatbot.chatbot_core import CarRecognitionChatbot
 from app.database import DatabaseManager
+from app.config_manager import config_manager
+
+
 
 def show_chatbot():
-    """Display chatbot page"""
-    st.markdown("## 💬 Smart Chatbot")
+    # VÉRIFIER SI LE CHAT EST ACTIVÉ
+    chat_config = config_manager.get_chat_config()
     
-    # Initialize chatbot and database
+    if not chat_config['enabled']:
+        # Afficher un message que le chat est désactivé
+        st.error("🚫 **Le chatbot est temporairement désactivé**")
+        st.info("L'administrateur a désactivé le chatbot. Contactez le support pour plus d'informations.")
+        
+        # Afficher quand même l'interface mais désactivée
+        st.markdown("""
+        <style>
+        .chat-header {
+            background: linear-gradient(135deg, #1e1e2e 0%, #2d2d44 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .chat-header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 600;
+        }
+        </style>
+        <div class='chat-header'>
+            <h1>🤖 Smart Car Chatbot</h1>
+            <p style='margin: 8px 0 0 0; opacity: 0.9; font-size: 14px;'>Votre assistant IA pour les informations automobiles</p>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        # Zone de message désactivée
+        st.markdown("""
+        <style>
+        .messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: white;
+            opacity: 0.7;
+        }
+        .input-area {
+            background: white;
+            padding: 20px;
+            border-top: 1px solid #e0e0e0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        </style>
+        <div class='messages-area'>
+            <div style='text-align: center; padding: 60px 20px; color: #999;'>
+                <p style='font-size: 16px; margin-bottom: 10px;'>🤖 Chatbot désactivé</p>
+                <p style='font-size: 14px;'>Cette fonctionnalité est temporairement indisponible</p>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        # Zone d'input désactivée
+        st.markdown("<div class='input-area'>", unsafe_allow_html=True)
+        
+        col1, col2, col3 = st.columns([1, 4, 1])
+        with col1:
+            st.file_uploader(
+                "📸",
+                type=["jpg", "jpeg", "png"],
+                label_visibility="collapsed",
+                disabled=True,
+                help="Chatbot désactivé"
+            )
+        
+        with col2:
+            st.text_input(
+                "Type your message...",
+                key="chat_input_disabled",
+                label_visibility="collapsed",
+                placeholder="Chatbot désactivé...",
+                disabled=True
+            )
+        
+        with col3:
+            st.button("Send", use_container_width=True, disabled=True)
+        
+        st.markdown("</div>", unsafe_allow_html=True)
+        
+        return
+    
+    # Si on arrive ici, le chat est activé
+    # ============= STYLE PROFESSIONNEL AMÉLIORÉ =============
+    st.markdown("""
+    <style>
+    /* Style global */
+    .stApp {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4e7eb 100%);
+    }
+    
+    /* Header élégant */
+    .chat-header {
+        background: linear-gradient(135deg, #1a2980 0%, #26d0ce 100%);
+        color: white;
+        padding: 25px 20px;
+        text-align: center;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        border-bottom: 1px solid rgba(255,255,255,0.15);
+        margin-bottom: 0;
+    }
+    
+    .chat-header h1 {
+        margin: 0;
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+    }
+    
+    .chat-header p {
+        margin: 10px 0 0 0;
+        opacity: 0.95;
+        font-size: 15px;
+        font-weight: 400;
+    }
+    
+    /* Zone des messages */
+    .messages-area {
+        padding: 30px 20px 120px 20px;
+        max-width: 900px;
+        margin: 0 auto;
+        background: transparent;
+    }
+    
+    /* Message utilisateur - Style professionnel */
+    .user-message {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 25px;
+        animation: slideInRight 0.3s ease-out;
+    }
+    
+    .user-message-bubble {
+        background: linear-gradient(135deg, #3a7bd5 0%, #00d2ff 100%);
+        color: white;
+        padding: 16px 22px;
+        border-radius: 22px 22px 5px 22px;
+        max-width: 75%;
+        box-shadow: 0 4px 15px rgba(58, 123, 213, 0.2);
+        line-height: 1.5;
+        font-size: 15px;
+        font-weight: 400;
+        position: relative;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    /* Message bot - Style professionnel */
+    .bot-message {
+        display: flex;
+        justify-content: flex-start;
+        margin-bottom: 25px;
+        animation: slideInLeft 0.3s ease-out;
+    }
+    
+    .bot-message-bubble {
+        background: white;
+        color: #333;
+        padding: 18px 22px;
+        border-radius: 22px 22px 22px 5px;
+        max-width: 75%;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        line-height: 1.6;
+        font-size: 15px;
+        border: 1px solid rgba(0,0,0,0.05);
+        position: relative;
+    }
+    
+    /* Avatar/icon pour les messages */
+    .user-message-bubble::before {
+        content: "👤";
+        position: absolute;
+        right: -35px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: white;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        font-size: 14px;
+    }
+    
+    .bot-message-bubble::before {
+        content: "🤖";
+        position: absolute;
+        left: -35px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: white;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        font-size: 14px;
+    }
+    
+    /* Zone d'input fixe en bas */
+    .input-area {
+        background: white;
+        padding: 25px 20px;
+        border-top: 1px solid #e0e0e0;
+        box-shadow: 0 -4px 25px rgba(0,0,0,0.05);
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        backdrop-filter: blur(10px);
+        background: rgba(255, 255, 255, 0.95);
+    }
+    
+    /* Style pour les boutons et inputs */
+    .stButton > button {
+        background: linear-gradient(135deg, #3a7bd5 0%, #00d2ff 100%);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 15px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(58, 123, 213, 0.2);
+    }
+    
+    .stButton > button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(58, 123, 213, 0.3);
+    }
+    
+    .stTextInput > div > div > input {
+        border-radius: 12px;
+        border: 2px solid #e0e0e0;
+        padding: 14px 20px;
+        font-size: 15px;
+        transition: all 0.3s ease;
+    }
+    
+    .stTextInput > div > div > input:focus {
+        border-color: #3a7bd5;
+        box-shadow: 0 0 0 3px rgba(58, 123, 213, 0.1);
+    }
+    
+    /* Style pour l'uploader */
+    .stFileUploader > div > div {
+        border-radius: 12px;
+        border: 2px dashed #e0e0e0;
+        transition: all 0.3s ease;
+    }
+    
+    .stFileUploader > div > div:hover {
+        border-color: #3a7bd5;
+        background: rgba(58, 123, 213, 0.02);
+    }
+    
+    /* Animations */
+    @keyframes slideInRight {
+        from {
+            opacity: 0;
+            transform: translateX(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    @keyframes slideInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    /* Style pour les réponses formatées */
+    .bot-response-content {
+        line-height: 1.7;
+    }
+    
+    .bot-response-content h3, .bot-response-content h4 {
+        color: #1a2980;
+        margin-top: 15px;
+        margin-bottom: 10px;
+    }
+    
+    .bot-response-content ul, .bot-response-content ol {
+        padding-left: 20px;
+        margin: 10px 0;
+    }
+    
+    .bot-response-content li {
+        margin-bottom: 8px;
+    }
+    
+    .bot-response-content strong {
+        color: #1a2980;
+        font-weight: 600;
+    }
+    
+    /* Indicateur d'image uploadée */
+    .upload-indicator {
+        background: #10b981;
+        color: white;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.8; }
+        100% { opacity: 1; }
+    }
+    
+    /* Message de bienvenue */
+    .welcome-message {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+        margin: 30px auto;
+        max-width: 600px;
+        animation: fadeIn 0.8s ease-out;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    </style>
+    """, unsafe_allow_html=True)
+    
+    # Header professionnel
+    st.markdown("""
+    <div class='chat-header'>
+        <h1>🤖 Smart Car Assistant</h1>
+        <p>Votre expert IA en reconnaissance et analyse automobile</p>
+    </div>
+    """, unsafe_allow_html=True)
+    
+    # Initialisation du chatbot
     if "chatbot" not in st.session_state:
         st.session_state.chatbot = CarRecognitionChatbot(DatabaseManager())
-    
+
     if "chat_history" not in st.session_state:
         st.session_state.chat_history = []
-    
+
+    if "uploaded_image" not in st.session_state:
+        st.session_state.uploaded_image = None
+
     chatbot = st.session_state.chatbot
     
-    # Display chat history
-    st.markdown("### Chat History")
-    chat_container = st.container(height=400, border=True)
+    # Zone des messages avec style amélioré
+    with st.container():
+        st.markdown("<div class='messages-area'>", unsafe_allow_html=True)
+        
+            # Afficher l'historique des messages avec style professionnel
+        for msg in st.session_state.chat_history:
+                if msg["role"] == "user":
+                    st.markdown(f"""
+                    <div class='user-message'>
+                        <div class='user-message-bubble'>{msg['content']}</div>
+                    </div>
+                    """, unsafe_allow_html=True)
+                else:
+                    # Formater la réponse du bot avec HTML pour une meilleure présentation
+                    formatted_content = msg['content'].replace('\n', '<br>')
+                    formatted_content = formatted_content.replace('**', '<strong>').replace('**', '</strong>')
+                    formatted_content = formatted_content.replace('* ', '<li>').replace('\n', '</li>')
+                    
+                    st.markdown(f"""
+                    <div class='bot-message'>
+                        <div class='bot-message-bubble bot-response-content'>
+                            {formatted_content}
+                        </div>
+                    </div>
+                    """, unsafe_allow_html=True)
+        
+        st.markdown("</div>", unsafe_allow_html=True)
+
+    # Zone d'input améliorée
+    st.markdown("<div class='input-area'>", unsafe_allow_html=True)
     
-    for message in st.session_state.chat_history:
-        if message["role"] == "user":
-            with chat_container:
-                st.markdown(f"**You:** {message['content']}")
-        else:
-            with chat_container:
-                st.markdown(f"**Bot:** {message['content']}")
-    
-    # Chat input
-    st.markdown("### Your Message")
-    
-    # Vérifier s'il y a une suggestion du dashboard
-    default_value = ""
-    if 'chatbot_suggestion' in st.session_state and st.session_state.chatbot_suggestion:
-        default_value = st.session_state.chatbot_suggestion
-        # Afficher un message informatif
-        st.info(f"💡 **Suggestion du Dashboard** : {default_value}")
-        # Nettoyer la suggestion après l'avoir utilisée
-        suggestion_used = st.session_state.chatbot_suggestion
-        st.session_state.chatbot_suggestion = ""  # Nettoyer après affichage
-    
-    user_input = st.text_input("Type your message:", value=default_value, key="user_input")
-    
-    col1, col2 = st.columns([3, 1])
+    # Layout professionnel pour les inputs
+    col1, col2, col3, col4 = st.columns([1, 4, 1, 1.2])
+
+    with col1:
+        uploaded_file = st.file_uploader(
+            "📸",
+            type=["jpg", "jpeg", "png"],
+            label_visibility="collapsed",
+            help="Upload une image de voiture pour analyse",
+            key="image_uploader"
+        )
     
     with col2:
-        send_button = st.button("Send")
+        user_input = st.text_input(
+            "Votre message...",
+            key="chat_input",
+            label_visibility="collapsed",
+            placeholder="Posez votre question ou décrivez votre besoin..."
+        )
     
-    if send_button and user_input:
-        # Add user message to history
+    with col3:
+        send_button = st.button("Envoyer", use_container_width=True, type="primary")
+    
+    with col4:
+        if uploaded_file is not None:
+            st.markdown('<div class="upload-indicator">📸 Prêt</div>', unsafe_allow_html=True)
+    
+    st.markdown("</div>", unsafe_allow_html=True)
+
+    # Gestion de l'upload d'image
+    if uploaded_file is not None and st.session_state.uploaded_image != uploaded_file.name:
+        st.session_state.uploaded_image = uploaded_file.name
+        
+        # Ajouter un message utilisateur pour l'image
+        st.session_state.chat_history.append({
+            "role": "user",
+            "content": f"📸 Image téléchargée : {uploaded_file.name}"
+        })
+        
+        with st.spinner("🔍 **Analyse de l'image en cours...**"):
+            try:
+                result = chatbot.process_image(uploaded_file)
+                bot_msg = result.get("response", "✅ Image analysée avec succès.")
+            except Exception as e:
+                bot_msg = f"⚠️ Une erreur est survenue lors de l'analyse de l'image : {str(e)}"
+        
+        st.session_state.chat_history.append({
+            "role": "bot",
+            "content": bot_msg
+        })
+        
+        st.rerun()
+
+    # Gestion des messages texte
+    if send_button and user_input.strip() != "":
+        # Ajouter le message utilisateur
         st.session_state.chat_history.append({
             "role": "user",
             "content": user_input
         })
-        
-        # Get bot response
-        response_dict = chatbot.process_message(user_input)
-        bot_response = response_dict["response"]
-        
-        # Add bot response to history
+
+        # Obtenir la réponse du chatbot
+        with st.spinner("💭 **Réflexion en cours...**"):
+            response_dict = chatbot.process_message(user_input)
+            bot_response = response_dict.get("response", "Je n'ai pas pu traiter votre demande. Veuillez réessayer.")
+
+        # Ajouter la réponse du bot
         st.session_state.chat_history.append({
             "role": "bot",
             "content": bot_response
         })
-        
+
         st.rerun()
-    
-    # Quick help
-    st.markdown("---")
-    st.markdown("### Quick Tips")
-    st.info("""
-    Ask me about:
-    - Car specifications: "Tell me about Toyota Corolla"
-    - Repairs: "My car won't start"
-    - Recommendations: "What are the best fuel-efficient cars?"
-    - Image analysis: Upload an image and I'll identify the cars
-    """)
+
+    # Conseils d'utilisation en bas de page
+    st.markdown("""
+    <div style='text-align: center; padding: 20px; margin-top: 80px; color: #888; font-size: 13px;'>
+        <div style='display: flex; justify-content: center; gap: 30px; margin-bottom: 15px;'>
+            <span>💡 <strong>Conseil :</strong> Soyez précis dans vos questions</span>
+            <span>📊 <strong>Fonctionnalité :</strong> Analyse d'images supportée</span>
+            <span>🔄 <strong>Rafraîchir :</strong> F5 pour réinitialiser</span>
+        </div>
+        <p>Smart Car Assistant v1.0 • Optimisé pour les professionnels de l'automobile</p>
+    </div>
+    """, unsafe_allow_html=True)

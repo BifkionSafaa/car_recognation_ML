@@ -47,14 +47,19 @@ def show_reports():
     
     # Display reports in a table
     for i, report in enumerate(reports):
+        if not report or not isinstance(report, dict):
+            continue
         with st.container():
             # Report card
             col1, col2, col3 = st.columns([3, 2, 1])
             
             with col1:
-                st.markdown(f"### 📄 {report.get('report_filename', 'Rapport inconnu')}")
-                if report.get('report_summary'):
-                    st.caption(report['report_summary'])
+                report_filename_display = report.get('report_filename') if report else None
+                report_filename_display = report_filename_display or 'Rapport inconnu'
+                st.markdown(f"### 📄 {report_filename_display}")
+                report_summary = report.get('report_summary') if report else None
+                if report_summary:
+                    st.caption(report_summary)
             
             with col2:
                 # Report metadata
@@ -81,6 +86,11 @@ def show_reports():
                 report_id = report.get('id')
                 report_path = report.get('report_path')
                 
+                # Ensure report_id is not None
+                if report_id is None:
+                    st.warning("⚠️ ID de rapport manquant")
+                    continue
+                
                 # View and download buttons
                 if report_path and Path(report_path).exists():
                     try:
@@ -89,22 +99,24 @@ def show_reports():
                             pdf_bytes = pdf_file.read()
                         
                         # Use session state to track which report is being viewed
-                        view_key = f"view_report_{report_id}"
+                        report_id_str = str(report_id)
+                        view_key = f"view_report_{report_id_str}"
                         if view_key not in st.session_state:
                             st.session_state[view_key] = False
                         
                         # View button (shows PDF in full size below)
-                        if st.button("👁️ Voir", key=f"view_btn_{report_id}_{i}", use_container_width=True):
+                        if st.button("👁️ Voir", key=f"view_btn_{report_id_str}_{i}", width='stretch'):
                             st.session_state[view_key] = not st.session_state[view_key]
                         
                         # Download button
+                        report_filename = report.get('report_filename') or 'rapport.pdf'
                         st.download_button(
                             label="⬇️ Télécharger",
                             data=pdf_bytes,
-                            file_name=report.get('report_filename', 'rapport.pdf'),
+                            file_name=report_filename,
                             mime="application/pdf",
-                            key=f"download_{report_id}_{i}",
-                            use_container_width=True
+                            key=f"download_{report_id_str}_{i}",
+                            width='stretch'
                         )
                         
                         # Show PDF viewer in full size when "Voir" is clicked (below the list)
@@ -113,17 +125,25 @@ def show_reports():
                             pass
                     except Exception as e:
                         st.error(f"❌ Erreur: {str(e)}")
-                        logger.error(f"Error reading PDF report {report_id}: {e}")
+                        logger.error(f"Error reading PDF report {report_id_str}: {e}")
                 else:
                     st.warning("⚠️ Fichier introuvable")
             
             st.markdown("---")
             
             # Display full-size PDF viewers for reports that are being viewed
-            for report in reports:
-                report_id = report.get('id')
-                report_path = report.get('report_path')
-                view_key = f"view_report_{report_id}"
+            for report_view in reports:
+                if not report_view or not isinstance(report_view, dict):
+                    continue
+                    
+                report_id = report_view.get('id')
+                if report_id is None:
+                    continue
+                    
+                report_id_str = str(report_id)
+                report_path = report_view.get('report_path')
+                report_filename = report_view.get('report_filename') or 'rapport.pdf'
+                view_key = f"view_report_{report_id_str}"
                 
                 if st.session_state.get(view_key, False) and report_path and Path(report_path).exists():
                     try:
@@ -133,7 +153,7 @@ def show_reports():
                         pdf_base64 = base64.b64encode(pdf_bytes).decode('utf-8')
                         
                         st.markdown("---")
-                        st.markdown(f"### 📄 Rapport: {report.get('report_filename', 'Rapport')}")
+                        st.markdown(f"### 📄 Rapport: {report_filename}")
                         
                         # Full-size PDF viewer using all available space
                         pdf_display = f"""
@@ -143,20 +163,20 @@ def show_reports():
                                     height="100%" 
                                     style="border: none;">
                                 <p>Votre navigateur ne supporte pas l'affichage de PDF. 
-                                <a href="data:application/pdf;base64,{pdf_base64}" download="{report.get('report_filename', 'rapport.pdf')}">Téléchargez le PDF</a>.</p>
+                                <a href="data:application/pdf;base64,{pdf_base64}" download="{report_filename}">Téléchargez le PDF</a>.</p>
                             </iframe>
                         </div>
                         """
                         st.markdown(pdf_display, unsafe_allow_html=True)
                         
                         # Close button
-                        if st.button(f"❌ Fermer la vue", key=f"close_view_{report_id}"):
+                        if st.button(f"❌ Fermer la vue", key=f"close_view_{report_id_str}"):
                             st.session_state[view_key] = False
                             st.rerun()
                         
                         st.markdown("---")
                     except Exception as e:
-                        logger.error(f"Error displaying PDF {report_id}: {e}")
+                        logger.error(f"Error displaying PDF {report_id_str}: {e}")
     
     # Summary statistics
     if reports:

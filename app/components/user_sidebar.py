@@ -30,6 +30,7 @@ def render_user_sidebar():
             {"label": "🤖 Chatbot", "page": "Chatbot"},
             {"label": "⭐ Recommendations", "page": "Recommendations"},
             {"label": "📊 Dashboard", "page": "Dashboard"},
+            {"label": "📄 Reports", "page": "Reports"},
             {"label": "🕘 History", "page": "History"},
             {"label": "❓ Aide", "page": "Aide"},
         ]

@@ -177,6 +177,7 @@ def render_user_sidebar():
             ("🤖 Chatbot", "Chatbot"),
             ("⭐ Recommandations", "Recommendations"),
             ("📊 Dashboard", "Dashboard"),
+            ("📄 Reports", "Reports"),
             ("🕘 Historique", "History"),
             ("❓ Aide", "Aide"),
         ]
@@ -282,6 +283,10 @@ def show_admin_interface():
             except Exception as e:
                 st.error(f"Erreur lors du chargement des détections : {e}")
         
+        elif current_page == "reports_admin":
+            from app.user.reports import show_reports
+            show_reports()
+        
         else:
             st.error(f"❌ Page non trouvée : {current_page}")
     
@@ -327,6 +332,10 @@ def show_user_interface():
         elif current_page == "Dashboard":
             from app.user.dashboard import show_dashboard
             show_dashboard()
+        
+        elif current_page == "Reports":
+            from app.user.reports import show_reports
+            show_reports()
         
         elif current_page == "History":
             from app.user.history import show_history

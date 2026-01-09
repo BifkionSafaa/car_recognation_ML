@@ -219,4 +219,3 @@ class StateManager:
         StateManager.set("chat_history", [])
         StateManager.set("detection_results", None)
         StateManager.set("uploaded_files", [])
->>>>>>> khawla
