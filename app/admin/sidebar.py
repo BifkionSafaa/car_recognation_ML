@@ -14,29 +14,29 @@ def render_admin_sidebar():
         st.markdown("**📊 Tableau de bord**")
         
         main_items = [
-            ("📈 Dashboard Admin", "Adashboard"),
-            ("👥 Gestion Utilisateurs", "user_manager"),
-            ("📊 Analytics Avancés", "analytics"),
-            ("📋 Rapports", "reports_admin")
+            ("📈 Dashboard Admin", "Admin Dashboard"),
+            ("👥 Gestion Utilisateurs", "Gestion Utilisateurs"),
+            ("📊 Analytics Avancés", "Analytics"),
+            ("📋 Rapports", "Rapports")
         ]
         
-        for label, page_id in main_items:
-            if st.button(label, key=f"admin_main_{page_id}", use_container_width=True):
-                StateManager.set("admin_page", page_id)
+        for label, page in main_items:
+            if st.button(label, key=f"admin_main_{page}", use_container_width=True):
+                StateManager.set("page", page)
                 st.rerun()
         
         st.markdown("---")
         st.markdown("**⚙️ Configuration**")
         
         config_items = [
-            ("🔧 Configuration Système", "site_settings"),
+            ("🔧 Configuration Système", "Configuration"),
             ("🛡️ Sécurité", "Security"),
             ("🔔 Notifications", "Notifications")
         ]
         
-        for label, page_id in config_items:
-            if st.button(label, key=f"admin_config_{page_id}", use_container_width=True):
-                StateManager.set("admin_page", page_id)
+        for label, page in config_items:
+            if st.button(label, key=f"admin_config_{page}", use_container_width=True):
+                StateManager.set("page", page)
                 st.rerun()
         
         st.markdown("---")

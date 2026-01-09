@@ -118,18 +118,26 @@ def show_analytics():
                 
                 with col1:
                     avg_time = df_perf['Temps moyen'].mean()
+                    if pd.isna(avg_time) or avg_time is None:
+                        avg_time = 0
                     st.metric("⏱️ Temps moyen", f"{avg_time:.2f}s")
                 
                 with col2:
                     total_detections = df_perf['Nombre détections'].sum()
+                    if pd.isna(total_detections) or total_detections is None:
+                        total_detections = 0
                     st.metric("🚗 Total détections", total_detections)
                 
                 with col3:
                     max_time = df_perf['Max'].max()
+                    if pd.isna(max_time) or max_time is None:
+                        max_time = 0
                     st.metric("🐌 Pire temps", f"{max_time:.2f}s")
                 
                 with col4:
                     efficiency = total_detections / df_perf['Temps moyen'].sum() if df_perf['Temps moyen'].sum() > 0 else 0
+                    if pd.isna(efficiency) or efficiency is None:
+                        efficiency = 0
                     st.metric("⚡ Efficacité", f"{efficiency:.1f} détections/s")
         
         except Exception as e:
@@ -157,6 +165,8 @@ def show_analytics():
                 )
                 
                 st.plotly_chart(fig, use_container_width=True)
+            else:
+                st.info("📭 Aucune donnée de marque disponible. Effectuez des détections pour voir les statistiques.")
         
         with col2:
             # Top modèles
@@ -175,6 +185,8 @@ def show_analytics():
                 
                 fig.update_layout(xaxis_tickangle=-45)
                 st.plotly_chart(fig, use_container_width=True)
+            else:
+                st.info("📭 Aucune donnée de modèle disponible. Effectuez des détections pour voir les statistiques.")
         
         # Distribution des confiances
         st.subheader("Distribution des scores de confiance")
@@ -193,6 +205,8 @@ def show_analytics():
             )
             
             st.plotly_chart(fig, use_container_width=True)
+        else:
+            st.info("📭 Aucune donnée de confiance disponible. Effectuez des détections pour voir les statistiques.")
     
     with tab3:
         # Analytics chatbot
@@ -210,11 +224,15 @@ def show_analytics():
                 st.metric("👥 Sessions", chat_stats.get('total_sessions', 0))
             
             with col3:
-                avg_time = chat_stats.get('avg_response_time', 0)
+                avg_time = chat_stats.get('avg_response_time') or 0
+                if avg_time is None:
+                    avg_time = 0
                 st.metric("⏱️ Temps réponse moyen", f"{avg_time:.2f}s")
             
             with col4:
-                avg_conf = chat_stats.get('avg_intent_confidence', 0)
+                avg_conf = chat_stats.get('avg_intent_confidence') or 0
+                if avg_conf is None:
+                    avg_conf = 0
                 st.metric("🎯 Confiance moyenne", f"{avg_conf:.1%}")
         
         # Top intents
@@ -233,7 +251,7 @@ def show_analytics():
             
             st.plotly_chart(fig, use_container_width=True)
     
-    with tab3:
+    with tab4:
         # Comportement utilisateurs
         st.subheader("Comportement des utilisateurs")
         
@@ -251,6 +269,8 @@ def show_analytics():
             )
             
             st.plotly_chart(fig, use_container_width=True)
+        else:
+            st.info("📭 Aucune donnée d'activité disponible. Effectuez des détections pour voir les statistiques.")
         
         # Segment utilisateurs
         try:
@@ -258,22 +278,25 @@ def show_analytics():
             cursor = conn.cursor()
             
             cursor.execute("""
-                SELECT 
-                    CASE 
-                        WHEN detection_count >= 20 THEN 'Power User (20+)'
-                        WHEN detection_count >= 10 THEN 'Actif (10-19)'
-                        WHEN detection_count >= 5 THEN 'Moyen (5-9)'
-                        WHEN detection_count >= 1 THEN 'Occasionnel (1-4)'
-                        ELSE 'Inactif'
-                    END as segment,
-                    COUNT(*) as user_count
+                SELECT segment, user_count
                 FROM (
-                    SELECT u.id, COUNT(d.id) as detection_count
-                    FROM users u
-                    LEFT JOIN detections d ON u.id = d.user_id
-                    GROUP BY u.id
-                ) user_stats
-                GROUP BY segment
+                    SELECT 
+                        CASE 
+                            WHEN detection_count >= 20 THEN 'Power User (20+)'
+                            WHEN detection_count >= 10 THEN 'Actif (10-19)'
+                            WHEN detection_count >= 5 THEN 'Moyen (5-9)'
+                            WHEN detection_count >= 1 THEN 'Occasionnel (1-4)'
+                            ELSE 'Inactif'
+                        END as segment,
+                        COUNT(*) as user_count
+                    FROM (
+                        SELECT u.id, COUNT(d.id) as detection_count
+                        FROM users u
+                        LEFT JOIN detections d ON u.id = d.user_id
+                        GROUP BY u.id
+                    ) user_stats
+                    GROUP BY segment
+                ) segments_ordered
                 ORDER BY 
                     CASE segment
                         WHEN 'Power User (20+)' THEN 1
@@ -299,6 +322,8 @@ def show_analytics():
                 )
                 
                 st.plotly_chart(fig, use_container_width=True)
+            else:
+                st.info("📭 Aucune donnée de segmentation disponible. Effectuez des détections pour voir les statistiques.")
         
         except Exception as e:
             st.error(f"Erreur : {e}")

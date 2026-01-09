@@ -816,12 +816,16 @@ def show_detection():
                             processing_time = result.get("processing_time", None)
                             image_size = uploaded_file.size if hasattr(uploaded_file, 'size') else None
                             
+                            # Récupérer l'ID utilisateur depuis la session
+                            current_user = StateManager.get("current_user")
+                            user_id = current_user.get("id") if current_user and isinstance(current_user, dict) else None
+                            
                             detection_id = db_manager.insert_detection(
                                 uploaded_file.name,
                                 brand,
                                 model,
                                 float(cnn_confidence),
-                                user_id=None,
+                                user_id=user_id,
                                 processing_time=processing_time,
                                 image_width=image_width,
                                 image_height=image_height,

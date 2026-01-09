@@ -13,15 +13,17 @@ logger = setup_logger(__name__)
 class CarRecognitionChatbot:
     """Core chatbot for car recognition system - Modular architecture"""
     
-    def __init__(self, db_manager: Optional[DatabaseManager] = None, max_history: int = 10):
+    def __init__(self, db_manager: Optional[DatabaseManager] = None, max_history: int = 10, user_id: Optional[int] = None):
         """
         Initialize chatbot with modular architecture
         
         Args:
             db_manager: Optional database manager for storing conversations
             max_history: Maximum number of messages to keep in context history
+            user_id: Optional user ID for tracking conversations
         """
         self.db_manager = db_manager
+        self.user_id = user_id
         
         # Initialize conversation context management system
         self.context_manager = ConversationContext(max_history=max_history)
@@ -105,7 +107,9 @@ class CarRecognitionChatbot:
             
             # Store in database if available
             if self.db_manager:
-                self.db_manager.insert_chat(user_message, response, intent)
+                # Use session_id from context if available, otherwise generate one
+                session_id = self.context_manager.context.get("session_id")
+                self.db_manager.insert_chat(user_message, response, intent, user_id=self.user_id, session_id=session_id)
             
             return {
                 "success": True,

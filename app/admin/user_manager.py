@@ -259,13 +259,12 @@ def show_user_activity(db, user_id):
         conn.close()
         
         if activity:
-            user_id_str = str(user_id) if user_id is not None else "N/A"
-            st.markdown(f"""
+            st.markdown("""
                 <div style='background-color: #d1ecf1; padding: 1rem; border-radius: 8px; 
                             border-left: 4px solid #17a2b8; margin-top: 1rem;'>
-                    <h5 style='color: #0c5460; margin: 0;'>📊 Activité de l'utilisateur #{user_id_str}</h5>
+                    <h5 style='color: #0c5460; margin: 0;'>📊 Activité de l'utilisateur #{}</h5>
                 </div>
-            """, unsafe_allow_html=True)
+            """.format(user_id), unsafe_allow_html=True)
             
             col1, col2, col3, col4 = st.columns(4)
             

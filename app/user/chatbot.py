@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from src.chatbot.chatbot_core import CarRecognitionChatbot
 from app.database import DatabaseManager
 from app.config_manager import config_manager
+from app.core.state_manager import StateManager
 
 
 
@@ -376,7 +377,10 @@ def show_chatbot():
     
     # Initialisation du chatbot
     if "chatbot" not in st.session_state:
-        st.session_state.chatbot = CarRecognitionChatbot(DatabaseManager())
+        # Récupérer l'ID utilisateur depuis la session
+        current_user = StateManager.get("current_user")
+        user_id = current_user.get("id") if current_user and isinstance(current_user, dict) else None
+        st.session_state.chatbot = CarRecognitionChatbot(DatabaseManager(), user_id=user_id)
 
     if "chat_history" not in st.session_state:
         st.session_state.chat_history = []
