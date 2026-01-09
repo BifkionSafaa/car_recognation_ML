@@ -11,6 +11,13 @@ import json
 from typing import List, Tuple, Optional, Dict, Any
 from psycopg2.extras import RealDictCursor
 
+# Charger le fichier .env pour la configuration
+try:
+    from dotenv import load_dotenv
+    load_dotenv()  # Charge le fichier .env à la racine du projet
+except ImportError:
+    pass  # python-dotenv n'est pas installé, utiliser les valeurs par défaut
+
 # Configuration PostgreSQL
 POSTGRES_CONFIG = {
     'host': os.getenv('POSTGRES_HOST', 'localhost'),
