@@ -82,14 +82,14 @@ with st.sidebar:
     st.success("✅ Système opérationnel")
 
 # Page routing
-from app.home import show_home
-from app.detection import show_detection
-from app.chatbot import show_chatbot
-from app.recommendations import show_recommendations
-from app.dashboard import show_dashboard
-from app.reports import show_reports
-from app.history import show_history
-from app.help import show_help
+from app.user.home import show_home
+from app.user.detection import show_detection
+from app.user.chatbot import show_chatbot
+from app.user.recommendations import show_recommendations
+from app.user.dashboard import show_dashboard
+from app.user.reports import show_reports
+from app.user.history import show_history
+from app.user.help import show_help
 from app.test_colors import show_color_test
 
 pages = {
