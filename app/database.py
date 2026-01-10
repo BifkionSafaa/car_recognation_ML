@@ -643,20 +643,22 @@ class DatabaseManager:
             cursor = conn.cursor(cursor_factory=RealDictCursor)
             
             if user_id:
+                # Récupérer les rapports pour cet utilisateur (inclut is_active = TRUE ou NULL)
                 cursor.execute('''
                     SELECT pr.*, d.original_filename, d.created_at as detection_date
                     FROM pdf_reports pr
                     LEFT JOIN detections d ON pr.detection_id = d.id
-                    WHERE pr.user_id = %s AND pr.is_active = TRUE
+                    WHERE pr.user_id = %s AND (pr.is_active = TRUE OR pr.is_active IS NULL)
                     ORDER BY pr.created_at DESC
                     LIMIT %s
                 ''', (user_id, limit))
             else:
+                # Récupérer tous les rapports actifs
                 cursor.execute('''
                     SELECT pr.*, d.original_filename, d.created_at as detection_date
                     FROM pdf_reports pr
                     LEFT JOIN detections d ON pr.detection_id = d.id
-                    WHERE pr.is_active = TRUE
+                    WHERE pr.is_active = TRUE OR pr.is_active IS NULL
                     ORDER BY pr.created_at DESC
                     LIMIT %s
                 ''', (limit,))

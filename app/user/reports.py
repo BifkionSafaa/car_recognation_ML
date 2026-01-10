@@ -16,10 +16,51 @@ from app.core.state_manager import StateManager
 logger = setup_logger(__name__)
 
 def show_reports():
-    """Display PDF reports history page"""
+    """Display PDF reports history page avec thème bleu professionnel"""
     
-    st.title("📄 Historique des Rapports PDF")
-    st.markdown("---")
+    # Styles professionnels
+    st.markdown("""
+    <style>
+    .reports-header {
+        background: linear-gradient(135deg, #162447 0%, #2563EB 50%, #162447 100%);
+        padding: 30px;
+        border-radius: 12px;
+        color: #E5E7EB;
+        text-align: center;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 16px rgba(14, 22, 40, 0.4);
+        border: 1px solid rgba(37, 99, 235, 0.3);
+    }
+    
+    .reports-header h1 {
+        color: #E5E7EB;
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin: 0;
+    }
+    
+    .report-card {
+        background: #162447;
+        border: 1px solid rgba(37, 99, 235, 0.2);
+        border-radius: 12px;
+        padding: 20px;
+        margin: 15px 0;
+        transition: all 0.3s ease;
+    }
+    
+    .report-card:hover {
+        border-color: #2563EB;
+        box-shadow: 0 4px 16px rgba(37, 99, 235, 0.3);
+    }
+    </style>
+    """, unsafe_allow_html=True)
+    
+    st.markdown("""
+    <div class="reports-header">
+        <h1>📄 Historique des Rapports PDF</h1>
+        <p style='color: #9CA3AF; margin: 10px 0 0 0;'>Gérez et consultez vos rapports générés</p>
+    </div>
+    """, unsafe_allow_html=True)
     
     # Initialize database manager
     try:
@@ -181,4 +222,3 @@ def show_reports():
         with col4:
             avg_cars = total_cars / total_reports if total_reports > 0 else 0
             st.metric("📊 Moyenne", f"{avg_cars:.1f} voitures/rapport")
-

@@ -106,20 +106,22 @@ def show_chatbot():
     # ============= STYLE PROFESSIONNEL AMÉLIORÉ =============
     st.markdown("""
     <style>
-    /* Style global */
+    /* Style global - Thème dark bleu professionnel */
     .stApp {
-        background: linear-gradient(135deg, #f5f7fa 0%, #e4e7eb 100%);
+        background: linear-gradient(135deg, #0F172A 0%, #1E293B 50%, #0F172A 100%);
+        background-attachment: fixed;
     }
     
-    /* Header élégant */
+    /* Header professionnel - Palette exacte */
     .chat-header {
-        background: linear-gradient(135deg, #1a2980 0%, #26d0ce 100%);
-        color: white;
-        padding: 25px 20px;
+        background: linear-gradient(135deg, #162447 0%, #2563EB 50%, #162447 100%);
+        color: #E5E7EB;
+        padding: 30px 20px;
         text-align: center;
-        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-        border-bottom: 1px solid rgba(255,255,255,0.15);
+        box-shadow: 0 4px 20px rgba(14, 22, 40, 0.4);
+        border-bottom: 1px solid rgba(37, 99, 235, 0.3);
         margin-bottom: 0;
+        border-radius: 0 0 16px 16px;
     }
     
     .chat-header h1 {
@@ -127,13 +129,15 @@ def show_chatbot():
         font-size: 32px;
         font-weight: 700;
         letter-spacing: -0.5px;
+        color: #E5E7EB;
     }
     
     .chat-header p {
         margin: 10px 0 0 0;
-        opacity: 0.95;
+        opacity: 0.9;
         font-size: 15px;
         font-weight: 400;
+        color: #9CA3AF;
     }
     
     /* Zone des messages */
@@ -153,20 +157,20 @@ def show_chatbot():
     }
     
     .user-message-bubble {
-        background: linear-gradient(135deg, #3a7bd5 0%, #00d2ff 100%);
+        background: #2563EB;
         color: white;
         padding: 16px 22px;
-        border-radius: 22px 22px 5px 22px;
+        border-radius: 18px 18px 4px 18px;
         max-width: 75%;
-        box-shadow: 0 4px 15px rgba(58, 123, 213, 0.2);
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
         line-height: 1.5;
         font-size: 15px;
-        font-weight: 400;
+        font-weight: 500;
         position: relative;
-        border: 1px solid rgba(255,255,255,0.1);
+        border: 1px solid rgba(56, 189, 248, 0.3);
     }
     
-    /* Message bot - Style professionnel */
+    /* Message bot - Palette exacte */
     .bot-message {
         display: flex;
         justify-content: flex-start;
@@ -175,15 +179,15 @@ def show_chatbot():
     }
     
     .bot-message-bubble {
-        background: white;
-        color: #333;
+        background: #162447;
+        color: #E5E7EB;
         padding: 18px 22px;
-        border-radius: 22px 22px 22px 5px;
+        border-radius: 18px 18px 18px 4px;
         max-width: 75%;
-        box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        box-shadow: 0 4px 16px rgba(14, 22, 40, 0.4);
         line-height: 1.6;
         font-size: 15px;
-        border: 1px solid rgba(0,0,0,0.05);
+        border: 1px solid rgba(37, 99, 235, 0.2);
         position: relative;
     }
     
@@ -222,62 +226,153 @@ def show_chatbot():
         font-size: 14px;
     }
     
-    /* Zone d'input fixe en bas */
+    /* Zone d'input fixe en bas - Palette exacte */
     .input-area {
-        background: white;
+        background: #162447;
         padding: 25px 20px;
-        border-top: 1px solid #e0e0e0;
-        box-shadow: 0 -4px 25px rgba(0,0,0,0.05);
+        border-top: 1px solid rgba(37, 99, 235, 0.3);
+        box-shadow: 0 -4px 25px rgba(14, 22, 40, 0.4);
         position: fixed;
         bottom: 0;
         left: 0;
         right: 0;
         z-index: 1000;
         backdrop-filter: blur(10px);
-        background: rgba(255, 255, 255, 0.95);
+        background: rgba(22, 36, 71, 0.95);
     }
     
-    /* Style pour les boutons et inputs */
+    /* Style pour les boutons professionnels - Palette exacte */
     .stButton > button {
-        background: linear-gradient(135deg, #3a7bd5 0%, #00d2ff 100%);
+        background: #2563EB;
         color: white;
-        border: none;
+        border: 1px solid #2563EB;
         padding: 12px 24px;
-        border-radius: 12px;
+        border-radius: 10px;
         font-weight: 600;
         font-size: 15px;
         transition: all 0.3s ease;
-        box-shadow: 0 4px 12px rgba(58, 123, 213, 0.2);
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
     }
     
     .stButton > button:hover {
         transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(58, 123, 213, 0.3);
+        box-shadow: 0 6px 20px rgba(56, 189, 248, 0.4);
+        background: #1D4ED8;
+        border-color: #38BDF8;
     }
     
     .stTextInput > div > div > input {
-        border-radius: 12px;
-        border: 2px solid #e0e0e0;
-        padding: 14px 20px;
-        font-size: 15px;
-        transition: all 0.3s ease;
+        border-radius: 12px !important;
+        border: 1px solid rgba(37, 99, 235, 0.3) !important;
+        padding: 14px 20px !important;
+        font-size: 15px !important;
+        transition: all 0.3s ease !important;
+        background: #162447 !important;
+        color: #E5E7EB !important;
     }
     
     .stTextInput > div > div > input:focus {
-        border-color: #3a7bd5;
-        box-shadow: 0 0 0 3px rgba(58, 123, 213, 0.1);
+        border-color: #2563EB !important;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2) !important;
+        background: #162447 !important;
     }
     
-    /* Style pour l'uploader */
+    .stTextInput > div > div > input::placeholder {
+        color: #9CA3AF !important;
+    }
+    
+    /* Style du file uploader Streamlit - Thème bleu foncé complet */
+    .stFileUploader {
+        background: #162447 !important;
+        border-radius: 12px !important;
+    }
+    
+    .stFileUploader > div {
+        background: #162447 !important;
+        border: 2px dashed rgba(37, 99, 235, 0.4) !important;
+        border-radius: 12px !important;
+        padding: 20px !important;
+        transition: all 0.3s ease !important;
+    }
+    
+    .stFileUploader > div:hover {
+        border-color: #38BDF8 !important;
+        background: rgba(22, 36, 71, 0.8) !important;
+        box-shadow: 0 4px 16px rgba(37, 99, 235, 0.3) !important;
+    }
+    
     .stFileUploader > div > div {
-        border-radius: 12px;
-        border: 2px dashed #e0e0e0;
-        transition: all 0.3s ease;
+        background: #162447 !important;
+        border: 2px dashed rgba(37, 99, 235, 0.4) !important;
+        border-radius: 12px !important;
+        color: #9CA3AF !important;
     }
     
     .stFileUploader > div > div:hover {
-        border-color: #3a7bd5;
-        background: rgba(58, 123, 213, 0.02);
+        border-color: #38BDF8 !important;
+        background: rgba(22, 36, 71, 0.9) !important;
+    }
+    
+    /* Zone de drop principale */
+    .stFileUploader [data-testid="stFileUploaderDropzone"],
+    .stFileUploader [data-baseweb="file-uploader"],
+    .stFileUploader [data-baseweb="file-uploader"] > div {
+        background: #162447 !important;
+        border: 2px dashed rgba(37, 99, 235, 0.4) !important;
+        border-radius: 12px !important;
+        color: #9CA3AF !important;
+    }
+    
+    .stFileUploader [data-testid="stFileUploaderDropzone"]:hover,
+    .stFileUploader [data-baseweb="file-uploader"]:hover {
+        border-color: #38BDF8 !important;
+        background: rgba(22, 36, 71, 0.9) !important;
+    }
+    
+    /* Texte dans la zone de drop */
+    .stFileUploader [data-testid="stFileUploaderDropzone"] p,
+    .stFileUploader [data-testid="stFileUploaderDropzone"] span,
+    .stFileUploader [data-testid="stFileUploaderDropzone"] div,
+    .stFileUploader [data-baseweb="file-uploader"] p,
+    .stFileUploader [data-baseweb="file-uploader"] span,
+    .stFileUploader [data-baseweb="file-uploader"] div {
+        color: #9CA3AF !important;
+    }
+    
+    /* Style du texte dans le file uploader */
+    .stFileUploader p,
+    .stFileUploader span,
+    .stFileUploader div:not([data-baseweb]) {
+        color: #9CA3AF !important;
+    }
+    
+    /* Style du bouton "Browse files" */
+    .stFileUploader button,
+    .stFileUploader [data-baseweb="button"] {
+        background: #2563EB !important;
+        border: 1px solid #2563EB !important;
+        color: #FFFFFF !important;
+        border-radius: 8px !important;
+        padding: 8px 16px !important;
+        font-weight: 500 !important;
+        transition: all 0.3s ease !important;
+    }
+    
+    .stFileUploader button:hover,
+    .stFileUploader [data-baseweb="button"]:hover {
+        background: #1D4ED8 !important;
+        border-color: #1D4ED8 !important;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4) !important;
+    }
+    
+    /* Override pour tous les éléments internes du file uploader */
+    .stFileUploader * {
+        color: #9CA3AF !important;
+    }
+    
+    .stFileUploader [data-baseweb="file-uploader"] * {
+        background-color: #162447 !important;
+        color: #9CA3AF !important;
     }
     
     /* Animations */
@@ -309,9 +404,10 @@ def show_chatbot():
     }
     
     .bot-response-content h3, .bot-response-content h4 {
-        color: #1a2980;
+        color: #60A5FA;
         margin-top: 15px;
         margin-bottom: 10px;
+        font-weight: 600;
     }
     
     .bot-response-content ul, .bot-response-content ol {
@@ -321,10 +417,11 @@ def show_chatbot():
     
     .bot-response-content li {
         margin-bottom: 8px;
+        color: #CBD5E1;
     }
     
     .bot-response-content strong {
-        color: #1a2980;
+        color: #60A5FA;
         font-weight: 600;
     }
     

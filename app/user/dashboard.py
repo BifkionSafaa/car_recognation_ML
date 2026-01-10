@@ -1,5 +1,5 @@
 """
-Analytics dashboard page - Task 6: Basic Metrics Dashboard + Task 15: Predictive Analytics
+Analytics dashboard page - Thème bleu professionnel
 """
 import streamlit as st
 import sys
@@ -23,6 +23,56 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from app.database import DatabaseManager
 from app.core.state_manager import StateManager
 from src.analytics import PredictiveAnalytics, PatternDetector, InsightsGenerator
+
+# Styles professionnels pour le dashboard
+st.markdown("""
+<style>
+.dashboard-header {
+    background: linear-gradient(135deg, #162447 0%, #2563EB 50%, #162447 100%);
+    padding: 30px;
+    border-radius: 12px;
+    color: #E5E7EB;
+    text-align: center;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 16px rgba(14, 22, 40, 0.4);
+    border: 1px solid rgba(37, 99, 235, 0.3);
+}
+
+.dashboard-header h1 {
+    color: #E5E7EB;
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.metric-card {
+    background: #162447;
+    border: 1px solid rgba(37, 99, 235, 0.2);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.metric-card:hover {
+    border-color: #2563EB;
+    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.3);
+}
+
+.metric-value {
+    color: #E5E7EB;
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 10px 0;
+}
+
+.metric-label {
+    color: #9CA3AF;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+</style>
+""", unsafe_allow_html=True)
 
 
 def compute_analytics_data(detections):

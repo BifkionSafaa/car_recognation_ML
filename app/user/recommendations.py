@@ -13,15 +13,631 @@ from src.logger import setup_logger
 logger = setup_logger(__name__)
 
 def show_recommendations():
-    """Display recommendations page with form"""
+    """Display recommendations page with form - Thème bleu professionnel"""
+    
+    # Styles CSS professionnels
     st.markdown("""
-    <div style='text-align: center; padding: 20px 0;'>
-        <h1 style='font-size: 2.5rem; margin: 0; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent;'>
-            🎯 Recommandations de Voitures
-        </h1>
-        <p style='font-size: 1.1rem; color: #4b5563; margin-top: 10px;'>
-            Trouvez la voiture idéale selon vos critères
-        </p>
+    <style>
+    /* ============================================
+       SURCHARGER LES STYLES GLOBAUX DE MAIN.PY
+       ============================================ */
+    /* Forcer le noir pour tous les textes dans les inputs et dropdowns */
+    .stNumberInput > div > div > input,
+    .stSelectbox > div > div > select,
+    .stSelectbox [data-baseweb="select"],
+    .stSelectbox [data-baseweb="select"] *,
+    .stMultiSelect [data-baseweb="select"],
+    .stMultiSelect [data-baseweb="select"] * {
+        color: #000000 !important;
+    }
+    
+    /* Surcharger les variables CSS globales pour cette page */
+    .stSelectbox [data-baseweb="popover"],
+    .stMultiSelect [data-baseweb="popover"] {
+        --text-main: #000000 !important;
+        --text-muted: #000000 !important;
+    }
+    
+    /* Forcer le noir dans tous les dropdowns - Règle très spécifique */
+    [data-baseweb="popover"] *,
+    [data-baseweb="popover"] li,
+    [data-baseweb="popover"] span,
+    [data-baseweb="popover"] div,
+    [data-baseweb="popover"] a {
+        color: #000000 !important;
+    }
+    
+    .recommendations-header {
+        text-align: center;
+        padding: 50px 30px;
+        background: linear-gradient(135deg, #162447 0%, #2563EB 50%, #162447 100%);
+        border-radius: 16px;
+        margin-bottom: 40px;
+        box-shadow: 0 8px 32px rgba(14, 22, 40, 0.4);
+        border: 1px solid rgba(37, 99, 235, 0.3);
+    }
+    
+    .recommendations-header h1 {
+        color: #E5E7EB;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin: 0;
+        letter-spacing: -0.5px;
+    }
+    
+    .recommendations-header p {
+        color: #000000;
+        font-size: 1.1rem;
+        margin-top: 12px;
+        font-weight: 400;
+    }
+    
+    /* Règle globale pour éliminer TOUS les fonds blancs */
+    .stForm *[style*="white"],
+    .stForm *[style*="#fff"],
+    .stForm *[style*="#ffffff"],
+    .stForm div[style*="background: white"],
+    .stForm div[style*="background-color: white"],
+    .stForm div[style*="background: #fff"],
+    .stForm div[style*="background-color: #fff"] {
+        background: rgba(37, 99, 235, 0.15) !important;
+        background-color: rgba(37, 99, 235, 0.15) !important;
+    }
+    
+    .criteria-card {
+        background: #162447;
+        border: 1px solid rgba(37, 99, 235, 0.2);
+        border-radius: 12px;
+        padding: 25px;
+        margin: 20px 0;
+        box-shadow: 0 4px 16px rgba(14, 22, 40, 0.4);
+    }
+    
+    .result-card {
+        background: #162447;
+        border: 1px solid rgba(37, 99, 235, 0.2);
+        border-radius: 12px;
+        padding: 20px;
+        margin: 15px 0;
+        transition: all 0.3s ease;
+        border-left: 4px solid #2563EB;
+    }
+    
+    .result-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(37, 99, 235, 0.3);
+        border-color: #38BDF8;
+    }
+    
+    /* Styles pour les champs de formulaire - Thème bleu foncé */
+    /* Éliminer TOUT le blanc dans le formulaire */
+    .stForm,
+    .stForm > div,
+    .stForm > div > div {
+        background: transparent !important;
+    }
+    
+    /* Labels - Couleur claire avec fond bleu comme "Cas d'usage" */
+    .stForm label,
+    .stForm p,
+    .stForm .stMarkdown p {
+        color: #9CA3AF !important;
+        font-weight: 500 !important;
+        background: rgba(37, 99, 235, 0.15) !important;
+        padding: 6px 12px !important;
+        border-radius: 8px !important;
+        display: inline-block !important;
+        margin-bottom: 8px !important;
+        border: 1px solid rgba(37, 99, 235, 0.3) !important;
+    }
+    
+    /* Éliminer les fonds blancs partout dans le formulaire */
+    .stForm *[style*="background: white"],
+    .stForm *[style*="background-color: white"],
+    .stForm *[style*="background: #fff"],
+    .stForm *[style*="background-color: #fff"],
+    .stForm *[style*="background: #ffffff"],
+    .stForm *[style*="background-color: #ffffff"] {
+        background: rgba(37, 99, 235, 0.15) !important;
+        background-color: rgba(37, 99, 235, 0.15) !important;
+    }
+    
+    /* Champs number_input - Fond bleu avec bordure en pointillés */
+    .stNumberInput > div > div > input {
+        background: rgba(37, 99, 235, 0.15) !important;
+        border: 2px dashed rgba(37, 99, 235, 0.5) !important;
+        color: #000000 !important;
+        border-radius: 8px !important;
+        padding: 0.5rem 0.75rem !important;
+    }
+    
+    .stNumberInput > div > div > input:focus {
+        background: rgba(37, 99, 235, 0.25) !important;
+        border: 2px dashed #2563EB !important;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2) !important;
+        outline: none !important;
+        color: #000000 !important;
+    }
+    
+    .stNumberInput > div > div > input::placeholder {
+        color: #666666 !important;
+        opacity: 0.8 !important;
+    }
+    
+    /* Boutons + et - du number_input */
+    .stNumberInput button {
+        background: #2563EB !important;
+        border: 1px solid #2563EB !important;
+        color: #FFFFFF !important;
+        border-radius: 6px !important;
+    }
+    
+    .stNumberInput button:hover {
+        background: #1D4ED8 !important;
+        border-color: #1D4ED8 !important;
+    }
+    
+    /* Champs selectbox - Fond bleu avec bordure en pointillés */
+    .stSelectbox > div > div > select {
+        background: rgba(37, 99, 235, 0.15) !important;
+        border: 2px dashed rgba(37, 99, 235, 0.5) !important;
+        color: #000000 !important;
+        border-radius: 8px !important;
+        padding: 0.5rem 0.75rem !important;
+    }
+    
+    .stSelectbox > div > div > select:focus {
+        background: rgba(37, 99, 235, 0.25) !important;
+        border: 2px dashed #2563EB !important;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2) !important;
+        outline: none !important;
+        color: #000000 !important;
+    }
+    
+    .stSelectbox > div > div > select option {
+        background: rgba(37, 99, 235, 0.15) !important;
+        color: #000000 !important;
+    }
+    
+    /* Dropdown BaseWeb pour selectbox - Bordure en pointillés */
+    .stSelectbox [data-baseweb="select"] {
+        background: rgba(37, 99, 235, 0.15) !important;
+        border: 2px dashed rgba(37, 99, 235, 0.5) !important;
+        border-radius: 8px !important;
+    }
+    
+    .stSelectbox [data-baseweb="select"] > div {
+        background: rgba(37, 99, 235, 0.15) !important;
+        color: #000000 !important;
+    }
+    
+    .stSelectbox [data-baseweb="select"]:focus {
+        background: rgba(37, 99, 235, 0.25) !important;
+        border: 2px dashed #2563EB !important;
+    }
+    
+    /* Styles supplémentaires pour selectbox BaseWeb - Texte en noir */
+    .stSelectbox [data-baseweb="select"] span,
+    .stSelectbox [data-baseweb="select"] div,
+    .stSelectbox [data-baseweb="select"] input {
+        color: #000000 !important;
+    }
+    
+    /* Placeholder du selectbox - Gris foncé */
+    .stSelectbox [data-baseweb="select"] input::placeholder,
+    .stSelectbox [data-baseweb="select"] span::placeholder {
+        color: #666666 !important;
+        opacity: 0.8 !important;
+    }
+    
+    /* Dropdown menu - Fond bleu avec bordure en pointillés comme detection */
+    .stSelectbox [data-baseweb="popover"] {
+        background: #162447 !important;
+        border: 2px dashed rgba(37, 99, 235, 0.5) !important;
+        border-radius: 8px !important;
+        box-shadow: 0 4px 16px rgba(14, 22, 40, 0.3) !important;
+    }
+    
+    /* FORCER LE FOND BLEU pour TOUS les éléments du dropdown selectbox - ÉLIMINER TOUT LE BLANC */
+    .stSelectbox [data-baseweb="popover"],
+    .stSelectbox [data-baseweb="popover"] *,
+    .stSelectbox [data-baseweb="popover"] *::before,
+    .stSelectbox [data-baseweb="popover"] *::after,
+    .stSelectbox [data-baseweb="popover"] [style*="color"],
+    .stSelectbox [data-baseweb="popover"] [style*="color"] *,
+    .stSelectbox [data-baseweb="popover"] [style*="background"],
+    .stSelectbox [data-baseweb="popover"] [style*="background"] * {
+        background: #162447 !important;
+        background-color: #162447 !important;
+        color: #000000 !important;
+    }
+    
+    /* Surcharger spécifiquement les styles inline - Forcer fond bleu */
+    .stSelectbox [data-baseweb="popover"] [style*="white"],
+    .stSelectbox [data-baseweb="popover"] [style*="#fff"],
+    .stSelectbox [data-baseweb="popover"] [style*="#ffffff"] {
+        background: #162447 !important;
+        background-color: #162447 !important;
+        color: #000000 !important;
+    }
+    
+    .stSelectbox [data-baseweb="popover"] li {
+        background: #162447 !important;
+        color: #000000 !important;
+        padding: 8px 12px !important;
+        font-weight: 500 !important;
+        border-radius: 4px !important;
+        margin: 2px 0 !important;
+    }
+    
+    .stSelectbox [data-baseweb="popover"] li:hover {
+        background: rgba(37, 99, 235, 0.3) !important;
+        color: #000000 !important;
+    }
+    
+    /* Texte dans le dropdown - FORCER NOIR avec fond bleu */
+    .stSelectbox [data-baseweb="popover"] ul,
+    .stSelectbox [data-baseweb="popover"] div,
+    .stSelectbox [data-baseweb="popover"] span,
+    .stSelectbox [data-baseweb="popover"] a,
+    .stSelectbox [data-baseweb="popover"] button,
+    .stSelectbox [data-baseweb="popover"] p,
+    .stSelectbox [data-baseweb="popover"] text {
+        background: #162447 !important;
+        background-color: #162447 !important;
+        color: #000000 !important;
+    }
+    
+    /* Texte des options dans le dropdown - FORCER NOIR */
+    .stSelectbox [data-baseweb="popover"] li > *,
+    .stSelectbox [data-baseweb="popover"] li span,
+    .stSelectbox [data-baseweb="popover"] li div,
+    .stSelectbox [data-baseweb="popover"] li a {
+        color: #000000 !important;
+    }
+    
+    /* Items sélectionnés dans le dropdown - FORCER NOIR avec fond bleu */
+    .stSelectbox [data-baseweb="popover"] li[aria-selected="true"],
+    .stSelectbox [data-baseweb="popover"] li[data-highlighted="true"],
+    .stSelectbox [data-baseweb="popover"] li[aria-selected="true"] *,
+    .stSelectbox [data-baseweb="popover"] li[data-highlighted="true"] * {
+        background: rgba(37, 99, 235, 0.4) !important;
+        background-color: rgba(37, 99, 235, 0.4) !important;
+        color: #000000 !important;
+        font-weight: 600 !important;
+    }
+    
+    /* Champs multiselect - Fond bleu avec bordure en pointillés - Éliminer tout le blanc */
+    .stMultiSelect {
+        background: rgba(37, 99, 235, 0.15) !important;
+    }
+    
+    .stMultiSelect > div {
+        background: rgba(37, 99, 235, 0.15) !important;
+    }
+    
+    .stMultiSelect > div > div {
+        background: rgba(37, 99, 235, 0.15) !important;
+        border: 2px dashed rgba(37, 99, 235, 0.5) !important;
+        border-radius: 8px !important;
+    }
+    
+    .stMultiSelect > div > div > div {
+        background: rgba(37, 99, 235, 0.15) !important;
+        color: #E5E7EB !important;
+    }
+    
+    .stMultiSelect > div > div > div:focus {
+        background: rgba(37, 99, 235, 0.25) !important;
+        border: 2px dashed #2563EB !important;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2) !important;
+    }
+    
+    /* BaseWeb select - Fond bleu avec bordure en pointillés, pas de blanc */
+    .stMultiSelect [data-baseweb="select"] {
+        background: rgba(37, 99, 235, 0.15) !important;
+        border: 2px dashed rgba(37, 99, 235, 0.5) !important;
+        border-radius: 8px !important;
+    }
+    
+    .stMultiSelect [data-baseweb="select"] > div {
+        background: rgba(37, 99, 235, 0.15) !important;
+        color: #000000 !important;
+    }
+    
+    .stMultiSelect [data-baseweb="select"] > div > div {
+        background: rgba(37, 99, 235, 0.15) !important;
+        color: #000000 !important;
+    }
+    
+    .stMultiSelect [data-baseweb="select"] input {
+        background: rgba(37, 99, 235, 0.15) !important;
+        color: #E5E7EB !important;
+    }
+    
+    .stMultiSelect [data-baseweb="select"] input::placeholder {
+        color: #000000 !important;
+        opacity: 0.8 !important;
+    }
+    
+    /* Texte visible dans multiselect - Noir */
+    .stMultiSelect [data-baseweb="select"] span,
+    .stMultiSelect [data-baseweb="select"] div,
+    .stMultiSelect [data-baseweb="select"] p,
+    .stMultiSelect [data-baseweb="select"] input {
+        color: #000000 !important;
+    }
+    
+    /* Texte "Choose options" dans multiselect - Noir */
+    .stMultiSelect [data-baseweb="select"] > div > div {
+        color: #000000 !important;
+    }
+    
+    .stMultiSelect [data-baseweb="select"] input::placeholder {
+        color: #666666 !important;
+        opacity: 0.8 !important;
+    }
+    
+    /* Éliminer tous les fonds blancs dans multiselect - Forcer le bleu */
+    .stMultiSelect * {
+        background-color: rgba(37, 99, 235, 0.15) !important;
+        background: rgba(37, 99, 235, 0.15) !important;
+    }
+    
+    .stMultiSelect [data-baseweb="select"],
+    .stMultiSelect [data-baseweb="select"] * {
+        background-color: rgba(37, 99, 235, 0.15) !important;
+        background: rgba(37, 99, 235, 0.15) !important;
+    }
+    
+    /* Zone de liste des options sélectionnées - Pas de blanc */
+    .stMultiSelect ul,
+    .stMultiSelect li,
+    .stMultiSelect div[role="listbox"],
+    .stMultiSelect div[role="option"],
+    .stMultiSelect div[style*="white"],
+    .stMultiSelect div[style*="background: white"],
+    .stMultiSelect div[style*="background-color: white"] {
+        background: rgba(37, 99, 235, 0.15) !important;
+        background-color: rgba(37, 99, 235, 0.15) !important;
+        color: #000000 !important;
+    }
+    
+    /* Override pour tous les éléments qui pourraient être blancs */
+    .stMultiSelect div[style*="background"],
+    .stMultiSelect div[style*="background-color"] {
+        background: rgba(37, 99, 235, 0.15) !important;
+        background-color: rgba(37, 99, 235, 0.15) !important;
+    }
+    
+    /* Dropdown menu pour multiselect - Fond bleu avec bordure en pointillés comme detection */
+    .stMultiSelect [data-baseweb="popover"] {
+        background: #162447 !important;
+        border: 2px dashed rgba(37, 99, 235, 0.5) !important;
+        border-radius: 8px !important;
+        box-shadow: 0 4px 16px rgba(14, 22, 40, 0.3) !important;
+    }
+    
+    /* FORCER LE FOND BLEU pour TOUS les éléments du dropdown multiselect - ÉLIMINER TOUT LE BLANC */
+    .stMultiSelect [data-baseweb="popover"],
+    .stMultiSelect [data-baseweb="popover"] *,
+    .stMultiSelect [data-baseweb="popover"] *::before,
+    .stMultiSelect [data-baseweb="popover"] *::after,
+    .stMultiSelect [data-baseweb="popover"] [style*="color"],
+    .stMultiSelect [data-baseweb="popover"] [style*="color"] *,
+    .stMultiSelect [data-baseweb="popover"] [style*="background"],
+    .stMultiSelect [data-baseweb="popover"] [style*="background"] * {
+        background: #162447 !important;
+        background-color: #162447 !important;
+        color: #000000 !important;
+    }
+    
+    /* Surcharger spécifiquement les styles inline - Forcer fond bleu */
+    .stMultiSelect [data-baseweb="popover"] [style*="white"],
+    .stMultiSelect [data-baseweb="popover"] [style*="#fff"],
+    .stMultiSelect [data-baseweb="popover"] [style*="#ffffff"] {
+        background: #162447 !important;
+        background-color: #162447 !important;
+        color: #000000 !important;
+    }
+    
+    .stMultiSelect [data-baseweb="popover"] li {
+        background: #162447 !important;
+        color: #000000 !important;
+        padding: 8px 12px !important;
+        font-weight: 500 !important;
+        border-radius: 4px !important;
+        margin: 2px 0 !important;
+    }
+    
+    .stMultiSelect [data-baseweb="popover"] li:hover {
+        background: rgba(37, 99, 235, 0.3) !important;
+        color: #000000 !important;
+    }
+    
+    /* Texte dans le dropdown multiselect - FORCER NOIR avec fond bleu */
+    .stMultiSelect [data-baseweb="popover"] ul,
+    .stMultiSelect [data-baseweb="popover"] div,
+    .stMultiSelect [data-baseweb="popover"] span,
+    .stMultiSelect [data-baseweb="popover"] a,
+    .stMultiSelect [data-baseweb="popover"] button,
+    .stMultiSelect [data-baseweb="popover"] p,
+    .stMultiSelect [data-baseweb="popover"] text {
+        background: #162447 !important;
+        background-color: #162447 !important;
+        color: #000000 !important;
+    }
+    
+    /* Texte des options dans le dropdown multiselect - FORCER NOIR */
+    .stMultiSelect [data-baseweb="popover"] li > *,
+    .stMultiSelect [data-baseweb="popover"] li span,
+    .stMultiSelect [data-baseweb="popover"] li div,
+    .stMultiSelect [data-baseweb="popover"] li a {
+        color: #000000 !important;
+    }
+    
+    /* Items sélectionnés dans le dropdown multiselect - FORCER NOIR avec fond bleu */
+    .stMultiSelect [data-baseweb="popover"] li[aria-selected="true"],
+    .stMultiSelect [data-baseweb="popover"] li[data-highlighted="true"],
+    .stMultiSelect [data-baseweb="popover"] li[aria-selected="true"] *,
+    .stMultiSelect [data-baseweb="popover"] li[data-highlighted="true"] * {
+        background: rgba(37, 99, 235, 0.4) !important;
+        background-color: rgba(37, 99, 235, 0.4) !important;
+        color: #000000 !important;
+        font-weight: 600 !important;
+    }
+    
+    /* Tags sélectionnés dans multiselect */
+    .stMultiSelect [data-baseweb="tag"] {
+        background: rgba(37, 99, 235, 0.3) !important;
+        color: #E5E7EB !important;
+        border: 1px solid rgba(37, 99, 235, 0.5) !important;
+    }
+    
+    /* Zone de liste des options sélectionnées */
+    .stMultiSelect ul,
+    .stMultiSelect li {
+        background: rgba(37, 99, 235, 0.15) !important;
+        color: #000000 !important;
+    }
+    
+    /* Caption */
+    .stCaption {
+        color: #000000 !important;
+    }
+    
+    /* Bouton de recherche */
+    .stForm .stButton > button {
+        background: #2563EB !important;
+        border: 1px solid #2563EB !important;
+        color: #FFFFFF !important;
+        border-radius: 10px !important;
+        font-weight: 600 !important;
+        font-size: 1rem !important;
+        padding: 0.75rem 2rem !important;
+        transition: all 0.3s ease !important;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4) !important;
+    }
+    
+    .stForm .stButton > button:hover {
+        background: #1D4ED8 !important;
+        border-color: #38BDF8 !important;
+        box-shadow: 0 6px 20px rgba(56, 189, 248, 0.4) !important;
+        transform: translateY(-2px) !important;
+    }
+    
+    /* Override pour tous les textes dans le formulaire - Sauf les labels */
+    .stForm *:not(label) {
+        color: #000000 !important;
+    }
+    
+    .stForm label {
+        color: #9CA3AF !important;
+    }
+    
+    /* Ajuster les labels des champs - Fond bleu comme "Cas d'usage" */
+    .stNumberInput label,
+    .stSelectbox label,
+    .stMultiSelect label {
+        color: #9CA3AF !important;
+        font-weight: 500 !important;
+        background: rgba(37, 99, 235, 0.15) !important;
+        padding: 6px 12px !important;
+        border-radius: 8px !important;
+        display: inline-block !important;
+        margin-bottom: 8px !important;
+        border: 1px solid rgba(37, 99, 235, 0.3) !important;
+    }
+    
+    /* Éliminer TOUT le blanc dans la page recommendations - Règles globales */
+    /* Conteneurs principaux */
+    .main .block-container {
+        background: #0E1628 !important;
+    }
+    
+    /* Expanders - Fond bleu */
+    .streamlit-expanderHeader {
+        background: #162447 !important;
+        color: #E5E7EB !important;
+        border: 1px solid rgba(37, 99, 235, 0.2) !important;
+    }
+    
+    .streamlit-expanderContent {
+        background: #162447 !important;
+        color: #E5E7EB !important;
+    }
+    
+    /* Dataframes et tables - Fond bleu */
+    .dataframe {
+        background: #162447 !important;
+        color: #E5E7EB !important;
+    }
+    
+    .dataframe thead {
+        background: rgba(37, 99, 235, 0.2) !important;
+        color: #E5E7EB !important;
+    }
+    
+    .dataframe tbody tr {
+        background: #162447 !important;
+        color: #E5E7EB !important;
+    }
+    
+    .dataframe tbody tr:nth-child(even) {
+        background: rgba(22, 36, 71, 0.5) !important;
+    }
+    
+    /* Tabs - Fond bleu */
+    .stTabs [data-baseweb="tab-list"] {
+        background: #162447 !important;
+        border-bottom: 1px solid rgba(37, 99, 235, 0.2) !important;
+    }
+    
+    .stTabs [data-baseweb="tab"] {
+        background: #162447 !important;
+        color: #E5E7EB !important;
+    }
+    
+    .stTabs [data-baseweb="tab"][aria-selected="true"] {
+        background: rgba(37, 99, 235, 0.3) !important;
+        color: #E5E7EB !important;
+        border-bottom: 2px solid #2563EB !important;
+    }
+    
+    /* Info boxes - Fond bleu */
+    .stInfo,
+    .stSuccess,
+    .stWarning,
+    .stError {
+        background: rgba(22, 36, 71, 0.6) !important;
+        border-left: 4px solid rgba(37, 99, 235, 0.5) !important;
+        color: #E5E7EB !important;
+    }
+    
+    /* Override global pour tous les éléments blancs */
+    *[style*="background: white"],
+    *[style*="background-color: white"],
+    *[style*="background: #fff"],
+    *[style*="background-color: #fff"],
+    *[style*="background: #ffffff"],
+    *[style*="background-color: #ffffff"] {
+        background: #162447 !important;
+        background-color: #162447 !important;
+    }
+    
+    /* Conteneurs Streamlit généraux */
+    [data-testid="stVerticalBlock"] > div,
+    [data-testid="stHorizontalBlock"] > div {
+        background: transparent !important;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+    
+    # Header professionnel
+    st.markdown("""
+    <div class='recommendations-header'>
+        <h1>🎯 Recommandations de Voitures</h1>
+        <p>Trouvez la voiture idéale selon vos critères</p>
     </div>
     """, unsafe_allow_html=True)
     
@@ -37,9 +653,14 @@ def show_recommendations():
     DEFAULT_MIN_HORSEPOWER = 100
     DEFAULT_MIN_SEATS = 5
     
-    # Create form for criteria
+    # Create form for criteria - Style professionnel
+    st.markdown("""
+    <div class='criteria-card'>
+        <h3 style='color: #E5E7EB; font-size: 1.3rem; font-weight: 600; margin-bottom: 20px;'>📋 Critères de recherche</h3>
+    </div>
+    """, unsafe_allow_html=True)
+    
     with st.form("recommendation_form", clear_on_submit=False):
-        st.markdown("### 📋 Critères de recherche")
         st.caption("💡 Les valeurs par défaut sont utilisées. Mettez 0 pour ignorer un critère (aucune contrainte).")
         
         col1, col2 = st.columns(2)

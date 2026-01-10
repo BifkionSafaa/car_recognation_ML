@@ -5,13 +5,64 @@ import streamlit as st
 
 
 def show_help():
-    """Display help page with usage instructions"""
+    """Display help page with usage instructions - Thème bleu professionnel"""
+    
+    # Styles CSS professionnels
     st.markdown("""
-    <div style='text-align: center; padding: 20px 0;'>
-        <h1 style='font-size: 2.5rem; margin: 0; color: #6366f1;'>📚 Aide</h1>
-        <p style='font-size: 1.1rem; color: #64748b; margin-top: 10px;'>
-            Guide d'utilisation du système de reconnaissance de voitures
-        </p>
+    <style>
+    .help-header {
+        text-align: center;
+        padding: 50px 30px;
+        background: linear-gradient(135deg, #162447 0%, #2563EB 50%, #162447 100%);
+        border-radius: 16px;
+        margin-bottom: 40px;
+        box-shadow: 0 8px 32px rgba(14, 22, 40, 0.4);
+        border: 1px solid rgba(37, 99, 235, 0.3);
+    }
+    
+    .help-header h1 {
+        color: #E5E7EB;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin: 0;
+        letter-spacing: -0.5px;
+    }
+    
+    .help-header p {
+        color: #9CA3AF;
+        font-size: 1.1rem;
+        margin-top: 12px;
+        font-weight: 400;
+    }
+    
+    .help-section {
+        background: #162447;
+        border: 1px solid rgba(37, 99, 235, 0.2);
+        border-radius: 12px;
+        padding: 25px;
+        margin: 20px 0;
+        box-shadow: 0 4px 16px rgba(14, 22, 40, 0.4);
+    }
+    
+    .help-section h3 {
+        color: #2563EB;
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+    
+    .help-section p, .help-section li {
+        color: #9CA3AF;
+        line-height: 1.8;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+    
+    # Header professionnel
+    st.markdown("""
+    <div class='help-header'>
+        <h1>📚 Aide</h1>
+        <p>Guide d'utilisation du système de reconnaissance de voitures</p>
     </div>
     """, unsafe_allow_html=True)
     
