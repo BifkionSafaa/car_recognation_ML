@@ -117,25 +117,40 @@ div[data-testid="stDecoration"] {
     visibility: visible !important;
 }
 
-/* Forcer la sidebar à être TOUJOURS visible - Surcharger les états cachés */
+/* Forcer la sidebar à être visible - Surcharger les états cachés */
 [data-testid="stSidebar"][aria-expanded="false"],
-[data-testid="stSidebar"][aria-expanded="true"],
-[data-testid="stSidebar"][aria-expanded="false"][style*="display: none"],
-[data-testid="stSidebar"][aria-expanded="false"][style*="visibility: hidden"] {
+[data-testid="stSidebar"][aria-expanded="true"] {
     display: block !important;
     visibility: visible !important;
     transform: translateX(0) !important;
     opacity: 1 !important;
-    width: 280px !important;
-    min-width: 280px !important;
 }
 
 /* Bouton pour ouvrir/fermer la sidebar - Toujours visible */
 button[data-testid="baseButton-header"],
-button[kind="header"] {
+button[kind="header"],
+button[aria-label*="Close"],
+button[aria-label*="Open"],
+button[aria-label*="sidebar"],
+button[title*="Close"],
+button[title*="Open"],
+button[title*="sidebar"] {
     display: block !important;
     visibility: visible !important;
     opacity: 1 !important;
+    z-index: 9999 !important;
+    position: relative !important;
+}
+
+/* Bouton de collapse/expand de Streamlit - Toujours visible */
+button[data-testid*="collapsed"],
+button[data-testid*="expanded"],
+.stApp > header button,
+.stApp > header [role="button"] {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    z-index: 9999 !important;
 }
 
 /* Surcharger les styles qui cachent la sidebar */
@@ -146,35 +161,10 @@ button[kind="header"] {
 }
 
 /* Forcer la sidebar à être toujours visible même si fermée */
-section[data-testid="stSidebar"],
-section[data-testid="stSidebar"][style*="display: none"],
-section[data-testid="stSidebar"][style*="visibility: hidden"] {
+section[data-testid="stSidebar"] {
     display: block !important;
     visibility: visible !important;
     transform: translateX(0) !important;
-    width: 280px !important;
-    min-width: 280px !important;
-    max-width: 280px !important;
-}
-
-/* Cacher le bouton de fermeture de la sidebar pour éviter qu'elle soit fermée */
-button[data-testid="baseButton-header"][aria-label*="Close"],
-button[data-testid="baseButton-header"][aria-label*="Fermer"],
-button[kind="header"][aria-label*="Close"],
-button[kind="header"][aria-label*="Fermer"],
-button[aria-label*="Close sidebar"],
-button[aria-label*="Fermer la sidebar"],
-button[title*="Close"],
-button[title*="Fermer"],
-button[aria-label*="collapse"],
-button[aria-label*="réduire"],
-/* Cacher tous les boutons de toggle de la sidebar */
-button[data-testid="stSidebar"] button,
-[data-testid="stSidebar"] button[aria-label*="Close"],
-[data-testid="stSidebar"] button[aria-label*="Fermer"] {
-    display: none !important;
-    visibility: hidden !important;
-    opacity: 0 !important;
 }
 
 [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] {
@@ -270,6 +260,40 @@ button[data-testid="stSidebar"] button,
    ICÔNES DANS LES BOUTONS SIDEBAR
    ============================================ */
 /* Les icônes sont injectées via JavaScript - CSS pour le positionnement uniquement */
+
+/* ============================================
+   BOUTON COLLAPSE/EXPAND SIDEBAR - TOUJOURS VISIBLE
+   ============================================ */
+/* S'assurer que le bouton de collapse/expand est toujours visible */
+button[data-testid*="collapsed"],
+button[data-testid*="expanded"],
+button[aria-label*="Close"],
+button[aria-label*="Open"],
+button[aria-label*="sidebar"],
+.stApp > header button,
+.stApp > header [role="button"],
+[data-testid="stSidebar"] + button,
+section[data-testid="stSidebar"] + button {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    z-index: 9999 !important;
+    position: relative !important;
+    background: rgba(37, 99, 235, 0.2) !important;
+    border: 1px solid rgba(37, 99, 235, 0.5) !important;
+    color: #E5E7EB !important;
+    border-radius: 6px !important;
+    padding: 8px !important;
+    cursor: pointer !important;
+}
+
+button[data-testid*="collapsed"]:hover,
+button[data-testid*="expanded"]:hover,
+button[aria-label*="Close"]:hover,
+button[aria-label*="Open"]:hover {
+    background: rgba(37, 99, 235, 0.4) !important;
+    border-color: #2563EB !important;
+}
 
 /* ============================================
    TEXTES ET TYPOGRAPHIE - PALETTE EXACTE
@@ -392,50 +416,53 @@ hr {
     border-radius: 8px !important;
     color: var(--text-main) !important;
 }
-    </style>
-    
-    <script>
-    // Forcer la sidebar à être toujours visible
-    function forceSidebarVisible() {
+</style>
+<script>
+// S'assurer que le bouton de collapse/expand de la sidebar est toujours visible
+(function() {
+    function ensureSidebarToggleVisible() {
+        // Chercher tous les boutons qui pourraient être le bouton de collapse/expand
+        const buttons = document.querySelectorAll('button');
+        buttons.forEach(button => {
+            const ariaLabel = button.getAttribute('aria-label') || '';
+            const title = button.getAttribute('title') || '';
+            const testId = button.getAttribute('data-testid') || '';
+            
+            // Si c'est un bouton de sidebar (collapse/expand)
+            if (ariaLabel.toLowerCase().includes('close') || 
+                ariaLabel.toLowerCase().includes('open') ||
+                ariaLabel.toLowerCase().includes('sidebar') ||
+                title.toLowerCase().includes('sidebar') ||
+                testId.toLowerCase().includes('sidebar')) {
+                button.style.display = 'block';
+                button.style.visibility = 'visible';
+                button.style.opacity = '1';
+                button.style.zIndex = '9999';
+            }
+        });
+        
+        // S'assurer que la sidebar est visible
         const sidebar = document.querySelector('[data-testid="stSidebar"]');
         if (sidebar) {
             sidebar.style.display = 'block';
             sidebar.style.visibility = 'visible';
             sidebar.style.transform = 'translateX(0)';
-            sidebar.style.width = '280px';
-            sidebar.style.minWidth = '280px';
             sidebar.setAttribute('aria-expanded', 'true');
         }
-        
-        // Cacher tous les boutons de fermeture
-        const closeButtons = document.querySelectorAll('button[aria-label*="Close"], button[aria-label*="Fermer"], button[title*="Close"], button[title*="Fermer"]');
-        closeButtons.forEach(btn => {
-            if (btn.closest('[data-testid="stSidebar"]') || btn.getAttribute('aria-label')?.includes('sidebar')) {
-                btn.style.display = 'none';
-                btn.style.visibility = 'hidden';
-                btn.style.opacity = '0';
-            }
-        });
     }
     
     // Exécuter immédiatement
-    forceSidebarVisible();
+    ensureSidebarToggleVisible();
     
-    // Exécuter après le chargement du DOM
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', forceSidebarVisible);
-    } else {
-        forceSidebarVisible();
-    }
+    // Observer les changements du DOM
+    const observer = new MutationObserver(ensureSidebarToggleVisible);
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true });
     
-    // Observer les changements du DOM pour maintenir la sidebar visible
-    const observer = new MutationObserver(forceSidebarVisible);
-    observer.observe(document.body, { childList: true, subtree: true });
-    
-    // Exécuter périodiquement pour s'assurer que la sidebar reste visible
-    setInterval(forceSidebarVisible, 1000);
-    </script>
-    """, unsafe_allow_html=True)
+    // Vérifier périodiquement
+    setInterval(ensureSidebarToggleVisible, 1000);
+})();
+</script>
+""", unsafe_allow_html=True)
 
 # ============================================
 # 🔐 PAGE D'AUTHENTIFICATION
@@ -713,10 +740,6 @@ def render_user_sidebar():
 def show_admin_interface():
     """Interface administrateur complète"""
     
-    # Forcer la sidebar à être visible dans session state
-    if "sidebar_state" not in st.session_state:
-        st.session_state.sidebar_state = "expanded"
-    
     # ✅ Afficher la sidebar EN PREMIER
     render_admin_sidebar()
     
@@ -785,10 +808,6 @@ def show_admin_interface():
 # ============================================
 def show_user_interface():
     """Interface utilisateur complète"""
-    
-    # Forcer la sidebar à être visible dans session state
-    if "sidebar_state" not in st.session_state:
-        st.session_state.sidebar_state = "expanded"
     
     # ✅ Afficher la sidebar EN PREMIER
     render_user_sidebar()

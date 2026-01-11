@@ -39,7 +39,7 @@ echo ""
 echo "Démarrage de l'application Streamlit..."
 echo "L'application s'ouvrira dans votre navigateur à http://localhost:8501"
 echo ""
-streamlit run app/app.py
+streamlit run app/main.py
 
 
 
